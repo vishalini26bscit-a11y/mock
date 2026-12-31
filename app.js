@@ -1666,3 +1666,61 @@ if (printCardBtn) {
   });
 }
 renderCommCard();
+
+// Weather Emergency Simulator
+const SIM_SCENARIOS = [
+  {
+    prompt: 'Flash Flood Warning: You are driving home and see water covering a low bridge ahead. You cannot see the road surface.',
+    choices: [
+      { text: 'Drive slowly through the water in a higher gear.', safe: false, result: 'Unsafe: Just 12 inches of rushing water can stall or sweep away most vehicles.' },
+      { text: 'Turn around immediately and take a higher-elevation route.', safe: true, result: 'Safe decision: Turning around avoids hidden washouts and trapped-vehicle danger.' }
+    ]
+  },
+  {
+    prompt: 'Tornado Warning: Sirens sound while you are at home. High winds begin rattling the windows.',
+    choices: [
+      { text: 'Open several windows to equalize indoor air pressure.', safe: false, result: 'Unsafe: Opening windows wastes shelter time and allows flying debris indoors.' },
+      { text: 'Move immediately to a basement or interior windowless room.', safe: true, result: 'Safe decision: Putting multiple walls between you and the storm maximizes protection.' }
+    ]
+  },
+  {
+    prompt: 'Power Outage (Heatwave): The power goes out in 37°C / 98°F heat and may stay off for 12+ hours.',
+    choices: [
+      { text: 'Open the refrigerator repeatedly to check if food is still cold.', safe: false, result: 'Unsafe: Opening the door lets cold air escape rapidly, spoiling food much faster.' },
+      { text: 'Keep fridge closed, hydrate often, and move to the coolest shaded room.', safe: true, result: 'Safe decision: A closed fridge keeps food cold ~4 hrs and reduces heat stress.' }
+    ]
+  }
+];
+let simIndex = 0;
+function renderSimulator() {
+  const promptEl = document.getElementById('sim-prompt');
+  const choicesEl = document.getElementById('sim-choices');
+  const feedbackEl = document.getElementById('sim-feedback');
+  const labelEl = document.getElementById('sim-step-label');
+  if (!promptEl || !choicesEl) return;
+  const sc = SIM_SCENARIOS[simIndex];
+  labelEl.textContent = `Scenario ${simIndex + 1} / ${SIM_SCENARIOS.length}`;
+  promptEl.textContent = sc.prompt;
+  feedbackEl.style.display = 'none';
+  choicesEl.innerHTML = sc.choices.map((c, idx) => `
+    <button type="button" class="btn btn-secondary" style="justify-content:flex-start;text-align:left;" data-sim-choice="${idx}">
+      ${escapeHtml(c.text)}
+    </button>
+  `).join('');
+}
+document.body.addEventListener('click', (e) => {
+  const choiceBtn = e.target.closest('[data-sim-choice]');
+  if (choiceBtn) {
+    const c = SIM_SCENARIOS[simIndex].choices[Number(choiceBtn.dataset.simChoice)];
+    const fb = document.getElementById('sim-feedback');
+    fb.style.display = 'block';
+    fb.style.borderColor = c.safe ? 'var(--safe)' : 'var(--emergency)';
+    fb.style.background = c.safe ? 'var(--safe-bg)' : 'var(--emergency-bg)';
+    fb.innerHTML = `<strong>${c.safe ? 'Recommended' : 'Risky Decision'}:</strong> ${escapeHtml(c.result)}`;
+  }
+  if (e.target.id === 'sim-next-btn') {
+    simIndex = (simIndex + 1) % SIM_SCENARIOS.length;
+    renderSimulator();
+  }
+});
+renderSimulator();
