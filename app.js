@@ -2,8 +2,17 @@ const STORAGE_KEYS = {
   entries: 'weatherlog_entries_v1',
   checklist: 'weatherlog_checklist_v1',
   profile: 'weatherlog_profile_v1',
-  calendar: 'weatherlog_calendar_v1'
+  calendar: 'weatherlog_calendar_v1',
+  layout: 'weatherlog_dashboard_layout_v1'
 };
+
+const DEFAULT_LAYOUT = [
+  { id: 'banner', label: 'Active Alert Banner', visible: true },
+  { id: 'stats', label: 'Summary Metrics', visible: true },
+  { id: 'risks', label: 'Current Weather Risks', visible: true },
+  { id: 'journal-prep', label: 'Recent Journal & Quick Checklist', visible: true },
+  { id: 'reminders', label: 'Important Safety Reminders', visible: true }
+];
 
 const DEFAULT_CALENDAR = [
   { id: 'cal-1', title: 'Spring Storm Season Prep Check', date: '2027-01-15', type: 'seasonal', notes: 'Test NOAA weather radio and replace flashlight batteries.' },
@@ -111,6 +120,7 @@ let entries = loadState(STORAGE_KEYS.entries, DEFAULT_ENTRIES);
 let checklist = loadState(STORAGE_KEYS.checklist, DEFAULT_CHECKLIST);
 let profile = loadState(STORAGE_KEYS.profile, DEFAULT_PROFILE);
 let calendarEvents = loadState(STORAGE_KEYS.calendar, DEFAULT_CALENDAR);
+let dashboardLayout = loadState(STORAGE_KEYS.layout, DEFAULT_LAYOUT);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -345,6 +355,31 @@ function renderCalendar() {
     : '<p class="empty-state">No upcoming calendar events yet.</p>';
 }
 
+function applyDashboardLayout() {
+  const container = document.getElementById('dashboard-widgets');
+  dashboardLayout.forEach((w) => {
+    const el = container.querySelector(`[data-widget="${w.id}"]`);
+    if (el) {
+      el.style.display = w.visible ? '' : 'none';
+      container.appendChild(el);
+    }
+  });
+
+  const listEl = document.getElementById('widget-order-list');
+  listEl.innerHTML = dashboardLayout.map((w, idx) => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);gap:8px;">
+      <label class="quick-item" style="border:none;padding:0;">
+        <input type="checkbox" data-widget-toggle="${w.id}" ${w.visible ? 'checked' : ''} />
+        <span>${escapeHtml(w.label)}</span>
+      </label>
+      <div style="display:flex;gap:4px;">
+        <button type="button" class="mini-btn" data-widget-move="${w.id}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" class="mini-btn" data-widget-move="${w.id}" data-dir="1" ${idx === dashboardLayout.length - 1 ? 'disabled' : ''}>↓</button>
+      </div>
+    </div>
+  `).join('');
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -352,6 +387,7 @@ function renderAll() {
   renderContacts();
   renderProfile();
   renderCalendar();
+  applyDashboardLayout();
 }
 
 function openModal() {
@@ -489,6 +525,36 @@ document.body.addEventListener('click', (e) => {
     calendarEvents = calendarEvents.filter((ev) => ev.id !== delCal.dataset.deleteCal);
     saveState(STORAGE_KEYS.calendar, calendarEvents);
     renderCalendar();
+  }
+});
+
+document.getElementById('toggle-customize').addEventListener('click', () => {
+  const panel = document.getElementById('customize-panel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+});
+
+document.body.addEventListener('change', (e) => {
+  if (e.target.matches('[data-widget-toggle]')) {
+    const item = dashboardLayout.find((w) => w.id === e.target.dataset.widgetToggle);
+    if (item) {
+      item.visible = e.target.checked;
+      saveState(STORAGE_KEYS.layout, dashboardLayout);
+      applyDashboardLayout();
+    }
+  }
+});
+
+document.body.addEventListener('click', (e) => {
+  const moveBtn = e.target.closest('[data-widget-move]');
+  if (moveBtn) {
+    const idx = dashboardLayout.findIndex((w) => w.id === moveBtn.dataset.widgetMove);
+    const next = idx + Number(moveBtn.dataset.dir);
+    if (idx >= 0 && next >= 0 && next < dashboardLayout.length) {
+      const [moved] = dashboardLayout.splice(idx, 1);
+      dashboardLayout.splice(next, 0, moved);
+      saveState(STORAGE_KEYS.layout, dashboardLayout);
+      applyDashboardLayout();
+    }
   }
 });
 

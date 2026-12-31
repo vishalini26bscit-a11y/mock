@@ -88,7 +88,17 @@
       <main class="content">
         <!-- View: Dashboard -->
         <section class="view active" id="view-dashboard">
-          <div class="alert-banner" id="active-banner">
+          <div class="panel" style="margin-bottom:16px;padding:12px 16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:600;color:var(--text-muted);">Dashboard Layout</span>
+              <button class="mini-btn" id="toggle-customize">Customize Widgets</button>
+            </div>
+            <div id="customize-panel" style="display:none;margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
+              <div id="widget-order-list" class="quick-list"></div>
+            </div>
+          </div>
+          <div id="dashboard-widgets">
+          <div class="alert-banner" id="active-banner" data-widget="banner">
             <div class="alert-banner-icon" aria-hidden="true">!</div>
             <div class="alert-banner-body">
               <strong id="banner-title">No Active Emergencies</strong>
@@ -97,7 +107,7 @@
             <button class="btn btn-ghost" data-jump="journal">View Journal</button>
           </div>
 
-          <div class="stats-grid">
+          <div class="stats-grid" data-widget="stats">
             <div class="stat-card">
               <span class="stat-label">Active Alerts</span>
               <div class="stat-value" id="stat-active">0</div>
@@ -120,7 +130,7 @@
             </div>
           </div>
 
-          <div class="panel risk-panel">
+          <div class="panel risk-panel" data-widget="risks">
             <div class="panel-header">
               <h2>Current Weather Risks</h2>
               <span class="risk-updated">Updated live</span>
@@ -128,7 +138,7 @@
             <div id="weather-risks" class="risk-grid"></div>
           </div>
 
-          <div class="two-col">
+          <div class="two-col" data-widget="journal-prep">
             <div class="panel">
               <div class="panel-header">
                 <h2>Recent Alert Journal</h2>
@@ -146,11 +156,12 @@
             </div>
           </div>
 
-          <div class="panel reminders-panel">
+          <div class="panel reminders-panel" data-widget="reminders">
             <div class="panel-header">
               <h2>Important Safety Reminders</h2>
             </div>
             <div id="safety-reminders" class="reminder-list"></div>
+          </div>
           </div>
         </section>
 
@@ -189,7 +200,7 @@
 
         <!-- View: Safety Plan -->
         <section class="view" id="view-safety-plan">
-          <div class="two-col">
+          <div class="two-col" data-widget="journal-prep">
             <div class="panel">
               <div class="panel-header">
                 <h2>Emergency Contacts</h2>
@@ -280,7 +291,7 @@
         </section>
         <!-- View: Weather Risk Calendar -->
         <section class="view" id="view-calendar">
-          <div class="two-col">
+          <div class="two-col" data-widget="journal-prep">
             <div class="panel">
               <div class="panel-header">
                 <h2>Add Calendar Event</h2>
