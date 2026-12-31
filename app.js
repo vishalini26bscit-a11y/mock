@@ -1594,3 +1594,43 @@ if (mpForm) {
     setTimeout(() => { badge.style.display = 'none'; }, 2500);
   });
 }
+
+// Evacuation Readiness Assistant
+const EVAC_KEY = 'weatherlog_evac_v1';
+const defaultEvac = [
+  { id: 'evac-1', label: 'Essential Belongings: 3 days of clothes, toiletries, blankets & snacks packed', done: false },
+  { id: 'evac-2', label: 'Important Documents: IDs, insurance policies, deeds & medical lists in waterproof pouch', done: false },
+  { id: 'evac-3', label: 'Transportation: Fuel tank ≥ half full (or EV charged) & spare tire checked', done: false },
+  { id: 'evac-4', label: 'Route & Destination: Primary and backup evacuation routes mapped offline', done: false },
+  { id: 'evac-5', label: 'Home Shutdown: Utilities turned off & doors/windows locked before departure', done: false },
+  { id: 'evac-6', label: 'Check-In: Family rally contact notified of departure time and route', done: false }
+];
+let evacItems = loadState(EVAC_KEY, defaultEvac);
+function renderEvac() {
+  const el = document.getElementById('evac-checklist');
+  if (!el) return;
+  el.innerHTML = evacItems.map((i) => `
+    <label class="check-item ${i.done ? 'done' : ''}">
+      <input type="checkbox" data-evac-id="${i.id}" ${i.done ? 'checked' : ''} />
+      <span>${escapeHtml(i.label)}</span>
+    </label>
+  `).join('');
+  const done = evacItems.filter((i) => i.done).length;
+  const pct = Math.round((done / evacItems.length) * 100);
+  const badge = document.getElementById('evac-progress-badge');
+  if (badge) {
+    badge.textContent = `${pct}% Ready`;
+    badge.className = `sev-badge ${pct === 100 ? 'advisory' : pct >= 50 ? 'watch' : 'warning'}`;
+  }
+}
+document.body.addEventListener('change', (e) => {
+  if (e.target.matches('[data-evac-id]')) {
+    const item = evacItems.find((i) => i.id === e.target.dataset.evacId);
+    if (item) {
+      item.done = e.target.checked;
+      saveState(EVAC_KEY, evacItems);
+      renderEvac();
+    }
+  }
+});
+renderEvac();
