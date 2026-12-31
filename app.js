@@ -4,7 +4,14 @@ const STORAGE_KEYS = {
   profile: 'weatherlog_profile_v1',
   calendar: 'weatherlog_calendar_v1',
   layout: 'weatherlog_dashboard_layout_v1',
-  vuln: 'weatherlog_vulnerability_v1'
+  vuln: 'weatherlog_vulnerability_v1',
+  diary: 'weatherlog_diary_v1'
+};
+
+const DEFAULT_DIARY = {
+  before: 'Partly cloudy, light breeze (8 mph). Gutters cleared and outdoor items secured.',
+  during: 'Heavy downpour with gusts around 45 mph and brief flickering lights.',
+  after: 'Skies clearing rapidly; minor branch debris on driveway, no structural damage.'
 };
 
 const VULN_QUESTIONS = [
@@ -182,6 +189,7 @@ let profile = loadState(STORAGE_KEYS.profile, DEFAULT_PROFILE);
 let calendarEvents = loadState(STORAGE_KEYS.calendar, DEFAULT_CALENDAR);
 let dashboardLayout = loadState(STORAGE_KEYS.layout, DEFAULT_LAYOUT);
 let vulnItems = loadState(STORAGE_KEYS.vuln, VULN_QUESTIONS);
+let diaryData = loadState(STORAGE_KEYS.diary, DEFAULT_DIARY);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -542,6 +550,12 @@ function renderVulnerability() {
   }
 }
 
+function renderDiary() {
+  document.getElementById('diary-before').value = diaryData.before || '';
+  document.getElementById('diary-during').value = diaryData.during || '';
+  document.getElementById('diary-after').value = diaryData.after || '';
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -552,6 +566,7 @@ function renderAll() {
   renderCalendar();
   renderTranslator();
   renderExplorer();
+  renderDiary();
   applyDashboardLayout();
 }
 
@@ -663,15 +678,16 @@ document.getElementById('explorer-tabs').addEventListener('click', (e) => {
   renderExplorer();
 });
 
-document.body.addEventListener('change', (e) => {
-  if (e.target.matches('[data-vuln-id]')) {
-    const item = vulnItems.find((v) => v.id === e.target.dataset.vulnId);
-    if (item) {
-      item.checked = e.target.checked;
-      saveState(STORAGE_KEYS.vuln, vulnItems);
-      renderVulnerability();
-    }
-  }
+document.getElementById('save-diary-btn').addEventListener('click', () => {
+  diaryData = {
+    before: document.getElementById('diary-before').value.trim(),
+    during: document.getElementById('diary-during').value.trim(),
+    after: document.getElementById('diary-after').value.trim()
+  };
+  saveState(STORAGE_KEYS.diary, diaryData);
+  const badge = document.getElementById('diary-saved-badge');
+  badge.style.display = 'inline-block';
+  setTimeout(() => { badge.style.display = 'none'; }, 2500);
 });
 
 renderAll();
@@ -692,15 +708,16 @@ document.getElementById('explorer-tabs').addEventListener('click', (e) => {
   renderExplorer();
 });
 
-document.body.addEventListener('change', (e) => {
-  if (e.target.matches('[data-vuln-id]')) {
-    const item = vulnItems.find((v) => v.id === e.target.dataset.vulnId);
-    if (item) {
-      item.checked = e.target.checked;
-      saveState(STORAGE_KEYS.vuln, vulnItems);
-      renderVulnerability();
-    }
-  }
+document.getElementById('save-diary-btn').addEventListener('click', () => {
+  diaryData = {
+    before: document.getElementById('diary-before').value.trim(),
+    during: document.getElementById('diary-during').value.trim(),
+    after: document.getElementById('diary-after').value.trim()
+  };
+  saveState(STORAGE_KEYS.diary, diaryData);
+  const badge = document.getElementById('diary-saved-badge');
+  badge.style.display = 'inline-block';
+  setTimeout(() => { badge.style.display = 'none'; }, 2500);
 });
 
 renderAll();
@@ -791,15 +808,16 @@ document.getElementById('explorer-tabs').addEventListener('click', (e) => {
   renderExplorer();
 });
 
-document.body.addEventListener('change', (e) => {
-  if (e.target.matches('[data-vuln-id]')) {
-    const item = vulnItems.find((v) => v.id === e.target.dataset.vulnId);
-    if (item) {
-      item.checked = e.target.checked;
-      saveState(STORAGE_KEYS.vuln, vulnItems);
-      renderVulnerability();
-    }
-  }
+document.getElementById('save-diary-btn').addEventListener('click', () => {
+  diaryData = {
+    before: document.getElementById('diary-before').value.trim(),
+    during: document.getElementById('diary-during').value.trim(),
+    after: document.getElementById('diary-after').value.trim()
+  };
+  saveState(STORAGE_KEYS.diary, diaryData);
+  const badge = document.getElementById('diary-saved-badge');
+  badge.style.display = 'inline-block';
+  setTimeout(() => { badge.style.display = 'none'; }, 2500);
 });
 
 renderAll();

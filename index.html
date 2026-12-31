@@ -192,6 +192,31 @@
             </select>
           </div>
           <div id="journal-list" class="entry-list"></div>
+
+          <div class="panel" style="margin-top:20px;">
+            <div class="panel-header">
+              <h2>Before-and-After Weather Diary</h2>
+              <span class="status-tag resolved" id="diary-saved-badge" style="display:none;">Saved</span>
+            </div>
+            <p class="entry-notes" style="margin-bottom:12px;">Compare environmental conditions before, during, and after a severe-weather event.</p>
+            <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px;">
+              <div class="form-row">
+                <label for="diary-before">Before Event</label>
+                <textarea id="diary-before" class="textarea" rows="4" placeholder="Sky conditions, wind speed, ground dryness, prep status..."></textarea>
+              </div>
+              <div class="form-row">
+                <label for="diary-during">During Event</label>
+                <textarea id="diary-during" class="textarea" rows="4" placeholder="Peak rain/wind, lightning, visibility, power status..."></textarea>
+              </div>
+              <div class="form-row">
+                <label for="diary-after">After Event</label>
+                <textarea id="diary-after" class="textarea" rows="4" placeholder="Standing water, debris, damage assessment, recovery actions..."></textarea>
+              </div>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-primary" id="save-diary-btn">Save Diary Comparison</button>
+            </div>
+          </div>
         </section>
 
         <!-- View: Preparedness -->
