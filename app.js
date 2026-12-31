@@ -2040,3 +2040,32 @@ function updateHolisticReadiness() {
 }
 updateHolisticReadiness();
 document.body.addEventListener('change', () => setTimeout(updateHolisticReadiness, 50));
+
+// WeatherLog AI Safety Companion
+const AI_KB = [
+  { k: ['flood', 'water', 'rain'], r: 'Flash Flood Safety: Move to higher ground immediately and never drive or walk through floodwater. Check your Impact Mapper to avoid reported flooded roads.' },
+  { k: ['tornado', 'wind', 'cyclone', 'storm'], r: 'High Wind / Tornado Safety: Shelter in a basement or lowest-floor interior windowless room. Cover your head and neck, and keep your Emergency Action Plan ready.' },
+  { k: ['power', 'outage', 'blackout', 'battery'], r: 'Power Outage Safety: Use LED flashlights instead of candles, keep the fridge closed (~4 hrs cold), and conserve phone battery. Review the Power Outage Survival Planner in Preparedness.' },
+  { k: ['heat', 'hot', 'heatwave'], r: 'Heatwave Safety: Hydrate regularly, avoid peak sun hours, and check on vulnerable neighbors and pets.' },
+  { k: ['kit', 'supply', 'supplies', 'checklist', 'medicine'], r: 'Emergency Kit: Store 3 days of water (1 gal/person/day), non-perishable food, flashlights, first-aid supplies, medications, and copies of important documents in your Readiness Tracker.' },
+  { k: ['watch', 'warning', 'advisory'], r: 'Alert Terms: Watch = conditions are favorable to develop. Warning = hazard is occurring or imminent—take action! Visit Threat Translator for plain-language details.' }
+];
+const aiForm = document.getElementById('ai-chat-form');
+if (aiForm) {
+  aiForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('ai-chat-input');
+    const q = input.value.trim();
+    if (!q) return;
+    const ql = q.toLowerCase();
+    const match = AI_KB.find((item) => item.k.some((kw) => ql.includes(kw)));
+    const answer = match
+      ? match.r
+      : 'For general preparedness, review your Household Readiness checklist, verify your Emergency Contact Vault, and monitor official local weather alerts.';
+    const log = document.getElementById('ai-chat-log');
+    log.innerHTML += `<div class="risk-card" style="background:var(--surface);"><strong>You:</strong> ${escapeHtml(q)}</div>`;
+    log.innerHTML += `<div class="risk-card" style="background:var(--advisory-bg);border-color:#bfdbfe;"><strong>Companion:</strong> ${escapeHtml(answer)}</div>`;
+    log.scrollTop = log.scrollHeight;
+    input.value = '';
+  });
+}
