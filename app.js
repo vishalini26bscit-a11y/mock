@@ -2017,3 +2017,26 @@ if (assistForm) {
   });
   renderAssist();
 }
+
+// Holistic Weather Readiness Score
+function updateHolisticReadiness() {
+  const prepPct = (checklist.filter((i) => i.done).length / Math.max(1, checklist.length)) * 40;
+  const contactPct = Math.min(1, contacts.length / 3) * 20;
+  const planPct = Math.min(1, Object.keys(actionPlans || {}).length / 3) * 20;
+  const evacDone = (typeof evacItems !== 'undefined' ? evacItems.filter((i) => i.done).length : 0);
+  const actPct = Math.min(1, (evacDone + calendarEvents.length) / 3) * 20;
+  const total = Math.round(prepPct + contactPct + planPct + actPct);
+
+  const statEl = document.getElementById('stat-readiness');
+  const barEl = document.getElementById('stat-readiness-bar');
+  const prepEl = document.getElementById('prep-percent');
+  const sumEl = document.getElementById('prep-summary-text');
+  if (statEl) statEl.textContent = `${total}%`;
+  if (barEl) barEl.style.width = `${total}%`;
+  if (prepEl) prepEl.textContent = `${total}%`;
+  if (sumEl) {
+    sumEl.textContent = `Holistic Score: Checklists ${Math.round(prepPct)}/40 • Contacts ${Math.round(contactPct)}/20 • Plans ${Math.round(planPct)}/20 • Activities ${Math.round(actPct)}/20`;
+  }
+}
+updateHolisticReadiness();
+document.body.addEventListener('change', () => setTimeout(updateHolisticReadiness, 50));
