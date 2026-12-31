@@ -17,3 +17,8 @@ Open `index.html` in any modern web browser. No build step required.
 - **Threat Translator & Alert Severity Interpreter**: Plain-language explanations for Advisory, Watch, Warning, and Emergency tiers.
 - **Weather Myth Buster & Flashcards**: Science-backed severe-weather facts and interactive study cards.
 - **Emergency Simulator, Decision Challenge & Championship**: Scenario-based learning with scoring and achievements.
+
+## Planning & Coordination
+- **Personal Emergency Action Planner**: Custom plans for thunderstorms, cyclones, floods, and heatwaves.
+- **Emergency Contact Vault & Printable Comm Card**: Organized contacts with print support.
+- **Family Safety Coordination & Meeting Point Planner**: Shared responsibilities and rally points.
