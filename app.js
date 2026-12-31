@@ -10,8 +10,15 @@ const STORAGE_KEYS = {
   community: 'weatherlog_community_v1',
   locker: 'weatherlog_locker_v1',
   actionPlans: 'weatherlog_action_plans_v1',
-  contacts: 'weatherlog_contacts_v1'
+  contacts: 'weatherlog_contacts_v1',
+  family: 'weatherlog_family_v1'
 };
+
+const DEFAULT_FAMILY_TASKS = [
+  { id: 'ft-1', member: 'Primary Adult', task: 'Secure outdoor furniture & lock windows', done: true },
+  { id: 'ft-2', member: 'Secondary Adult', task: 'Grab emergency kit, documents & medicines', done: false },
+  { id: 'ft-3', member: 'Household Check', task: 'Charge phones, power banks & NOAA radio', done: true }
+];
 
 const DEFAULT_ACTION_PLANS = {
   thunderstorm: { shelter: 'Interior windowless room on lowest floor', steps: '1. Unplug sensitive electronics.\n2. Secure outdoor items.\n3. Keep NOAA radio and flashlights nearby.' },
@@ -229,6 +236,7 @@ let communityReports = loadState(STORAGE_KEYS.community, DEFAULT_COMMUNITY);
 let lockerItems = loadState(STORAGE_KEYS.locker, DEFAULT_LOCKER);
 let actionPlans = loadState(STORAGE_KEYS.actionPlans, DEFAULT_ACTION_PLANS);
 let contacts = loadState(STORAGE_KEYS.contacts, EMERGENCY_CONTACTS.map((c, i) => ({ id: `ct-${i}`, ...c })));
+let familyTasks = loadState(STORAGE_KEYS.family, DEFAULT_FAMILY_TASKS);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -708,6 +716,22 @@ function renderActionPlan() {
   document.getElementById('plan-steps').value = plan.steps;
 }
 
+function renderFamilyTasks() {
+  const el = document.getElementById('family-tasks');
+  if (!el) return;
+  el.innerHTML = familyTasks.length
+    ? familyTasks.map((t) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;">
+        <label class="quick-item ${t.done ? 'done' : ''}" style="border:none;padding:0;flex:1;">
+          <input type="checkbox" data-fam-toggle="${t.id}" ${t.done ? 'checked' : ''} />
+          <span><strong>${escapeHtml(t.member)}:</strong> ${escapeHtml(t.task)}</span>
+        </label>
+        <button type="button" class="mini-btn danger" data-fam-del="${t.id}">Remove</button>
+      </div>
+    `).join('')
+    : '<p class="empty-state">No family responsibilities assigned yet.</p>';
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -724,6 +748,7 @@ function renderAll() {
   renderLocker();
   renderHistory();
   renderActionPlan();
+  renderFamilyTasks();
   applyDashboardLayout();
 }
 
@@ -1506,3 +1531,40 @@ document.body.addEventListener('click', (e) => {
 });
 
 renderAll();
+
+// Family Safety Coordination listeners
+const familyForm = document.getElementById('family-form');
+if (familyForm) {
+  familyForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    familyTasks.push({
+      id: `ft-${Date.now()}`,
+      member: document.getElementById('fam-member').value.trim(),
+      task: document.getElementById('fam-task').value.trim(),
+      done: false
+    });
+    saveState(STORAGE_KEYS.family, familyTasks);
+    e.target.reset();
+    renderFamilyTasks();
+  });
+}
+
+document.body.addEventListener('change', (e) => {
+  if (e.target.matches('[data-fam-toggle]')) {
+    const t = familyTasks.find((i) => i.id === e.target.dataset.famToggle);
+    if (t) {
+      t.done = e.target.checked;
+      saveState(STORAGE_KEYS.family, familyTasks);
+      renderFamilyTasks();
+    }
+  }
+});
+
+document.body.addEventListener('click', (e) => {
+  const del = e.target.closest('[data-fam-del]');
+  if (del) {
+    familyTasks = familyTasks.filter((i) => i.id !== del.dataset.famDel);
+    saveState(STORAGE_KEYS.family, familyTasks);
+    renderFamilyTasks();
+  }
+});
