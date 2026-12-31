@@ -1724,3 +1724,65 @@ document.body.addEventListener('click', (e) => {
   }
 });
 renderSimulator();
+
+// Decision-Making Challenge
+const QUIZ_ITEMS = [
+  {
+    q: 'You hear thunder while outdoors at a park, even though it is not raining yet.',
+    opts: ['Finish your walk because the storm is still far away.', 'Move indoors to a sturdy building or hard-top vehicle right away.', 'Stand under a tall isolated tree to stay dry.'],
+    ans: 1,
+    exp: 'If you can hear thunder, lightning is close enough to strike you. Never shelter under tall isolated trees.'
+  },
+  {
+    q: 'A Severe Thunderstorm Watch is issued for your county for the next 4 hours.',
+    opts: ['Ignore it until a Warning is issued.', 'Review your shelter room, charge devices, and monitor updates.', 'Drive to the nearest river bridge to watch the storm.'],
+    ans: 1,
+    exp: 'A Watch means conditions are favorable to develop. Prepare calmly so you can act fast if upgraded to a Warning.'
+  },
+  {
+    q: 'After a heavy windstorm, you notice a downed power line resting across the sidewalk.',
+    opts: ['Carefully step over it or move it with a wooden stick.', 'Stay far back (at least 35 ft) and call your utility outage line / 911.', 'Drive slowly over it since rubber tires insulate the car.'],
+    ans: 1,
+    exp: 'Always assume downed power lines are live and energized. Keep a wide perimeter and report immediately.'
+  }
+];
+let quizIdx = 0;
+let quizScore = 0;
+let quizAnswered = false;
+function renderQuiz() {
+  const qEl = document.getElementById('quiz-question');
+  const oEl = document.getElementById('quiz-options');
+  const eEl = document.getElementById('quiz-explanation');
+  const sEl = document.getElementById('quiz-score');
+  if (!qEl || !oEl) return;
+  const item = QUIZ_ITEMS[quizIdx];
+  quizAnswered = false;
+  sEl.textContent = `Score: ${quizScore} / ${QUIZ_ITEMS.length}`;
+  qEl.textContent = `${quizIdx + 1}. ${item.q}`;
+  eEl.style.display = 'none';
+  oEl.innerHTML = item.opts.map((opt, idx) => `
+    <button type="button" class="btn btn-secondary" style="justify-content:flex-start;text-align:left;" data-quiz-opt="${idx}">
+      ${escapeHtml(opt)}
+    </button>
+  `).join('');
+}
+document.body.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-quiz-opt]');
+  if (btn && !quizAnswered) {
+    quizAnswered = true;
+    const chosen = Number(btn.dataset.quizOpt);
+    const item = QUIZ_ITEMS[quizIdx];
+    const ok = chosen === item.ans;
+    if (ok) quizScore++;
+    document.getElementById('quiz-score').textContent = `Score: ${quizScore} / ${QUIZ_ITEMS.length}`;
+    const eEl = document.getElementById('quiz-explanation');
+    eEl.style.display = 'block';
+    eEl.innerHTML = `<strong>${ok ? 'Correct!' : 'Not quite:'}</strong> ${escapeHtml(item.exp)}`;
+  }
+  if (e.target.id === 'quiz-next-btn') {
+    quizIdx = (quizIdx + 1) % QUIZ_ITEMS.length;
+    if (quizIdx === 0) quizScore = 0;
+    renderQuiz();
+  }
+});
+renderQuiz();
