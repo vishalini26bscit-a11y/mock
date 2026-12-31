@@ -1786,3 +1786,46 @@ document.body.addEventListener('click', (e) => {
   }
 });
 renderQuiz();
+
+// Weather Knowledge Championship
+const CHAMP_BANK = {
+  beginner: { q: 'Which alert means dangerous weather is happening right now or imminent?', opts: ['Advisory', 'Watch', 'Warning'], ans: 2, pts: 10, exp: 'A Warning means the hazardous weather is occurring or about to occur—take immediate action.' },
+  intermediate: { q: 'How many inches of fast-moving water can carry away most passenger vehicles?', opts: ['12 inches', '36 inches', '60 inches'], ans: 0, pts: 20, exp: 'Just 12 inches (30 cm) of rushing water is enough to sweep away most cars and SUVs.' },
+  expert: { q: 'A rapid drop in barometric pressure generally signals what?', opts: ['Clear high-pressure weather', 'An approaching storm or low-pressure system', 'Immediate drought'], ans: 1, pts: 30, exp: 'Falling barometric pressure indicates a low-pressure system moving in, often bringing wind, rain, or storms.' }
+};
+let champPoints = 0;
+function renderChamp() {
+  const diff = document.getElementById('champ-difficulty').value;
+  const item = CHAMP_BANK[diff];
+  document.getElementById('champ-question').textContent = `[${diff.toUpperCase()}] ${item.q}`;
+  document.getElementById('champ-exp').style.display = 'none';
+  document.getElementById('champ-options').innerHTML = item.opts.map((o, i) => `
+    <button type="button" class="btn btn-secondary" style="justify-content:flex-start;text-align:left;" data-champ-opt="${i}">${escapeHtml(o)}</button>
+  `).join('');
+  document.getElementById('champ-score').textContent = `Points: ${champPoints}`;
+  const ach = champPoints >= 60 ? 'Weather Champion' : champPoints >= 30 ? 'Safety Strategist' : 'Storm Rookie';
+  document.getElementById('champ-badge').textContent = `Achievement: ${ach}`;
+}
+const champDiffEl = document.getElementById('champ-difficulty');
+if (champDiffEl) {
+  champDiffEl.addEventListener('change', renderChamp);
+  document.getElementById('champ-next-btn').addEventListener('click', () => {
+    const order = ['beginner', 'intermediate', 'expert'];
+    champDiffEl.value = order[(order.indexOf(champDiffEl.value) + 1) % order.length];
+    renderChamp();
+  });
+  document.body.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-champ-opt]');
+    if (!btn) return;
+    const item = CHAMP_BANK[champDiffEl.value];
+    const ok = Number(btn.dataset.champOpt) === item.ans;
+    if (ok) champPoints += item.pts;
+    document.getElementById('champ-score').textContent = `Points: ${champPoints}`;
+    const ach = champPoints >= 60 ? 'Weather Champion' : champPoints >= 30 ? 'Safety Strategist' : 'Storm Rookie';
+    document.getElementById('champ-badge').textContent = `Achievement: ${ach}`;
+    const expEl = document.getElementById('champ-exp');
+    expEl.style.display = 'block';
+    expEl.innerHTML = `<strong>${ok ? `+${item.pts} pts!` : 'Try again:'}</strong> ${escapeHtml(item.exp)}`;
+  });
+  renderChamp();
+}

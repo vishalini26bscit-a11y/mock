@@ -598,6 +598,27 @@
 
           <div class="panel" style="margin-top:18px;">
             <div class="panel-header">
+              <h2>Weather Knowledge Championship</h2>
+              <select id="champ-difficulty" class="select" style="padding:4px 8px;font-size:12px;">
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="expert">Expert</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+              <span class="sev-badge watch" id="champ-score">Points: 0</span>
+              <span class="status-tag resolved" id="champ-badge">Achievement: Storm Rookie</span>
+            </div>
+            <p class="entry-notes" id="champ-question" style="margin-bottom:10px;font-weight:600;"></p>
+            <div id="champ-options" class="form" style="gap:8px;"></div>
+            <p class="entry-notes" id="champ-exp" style="margin-top:10px;display:none;"></p>
+            <div class="modal-actions" style="margin-top:10px;">
+              <button type="button" class="btn btn-secondary" id="champ-next-btn">Next Question</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <div class="panel-header">
               <h2>Decision-Making Challenge</h2>
               <span class="sev-badge advisory" id="quiz-score">Score: 0 / 3</span>
             </div>
