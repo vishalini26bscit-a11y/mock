@@ -100,8 +100,48 @@ const VIEW_META = {
   preparedness: { title: 'Preparedness', subtitle: 'Interactive household safety checklist' },
   'safety-plan': { title: 'Safety Plan', subtitle: 'Emergency contacts & quick-reference protocols' },
   profile: { title: 'Weather Profile', subtitle: 'Location, units, household & alert preferences' },
-  calendar: { title: 'Risk Calendar', subtitle: 'Upcoming weather risks, prep tasks & seasonal safety dates' }
+  calendar: { title: 'Risk Calendar', subtitle: 'Upcoming weather risks, prep tasks & seasonal safety dates' },
+  translator: { title: 'Threat Translator', subtitle: 'Plain-language explanations & recommended safety actions' }
 };
+
+const THREAT_GUIDE = [
+  {
+    term: 'Tornado Emergency',
+    level: 'emergency',
+    simple: 'A confirmed, large, and life-threatening tornado is moving toward a populated area.',
+    actions: 'Go to a basement or interior windowless room on the lowest floor immediately. Protect your head and neck.'
+  },
+  {
+    term: 'Severe Thunderstorm Warning',
+    level: 'warning',
+    simple: 'A storm producing dangerous winds (58+ mph) or large hail is happening right now or is imminent.',
+    actions: 'Stay indoors away from windows, unplug sensitive electronics if safe, and avoid driving through heavy rain.'
+  },
+  {
+    term: 'Flash Flood Warning',
+    level: 'warning',
+    simple: 'Rapid, dangerous flooding is occurring or about to occur due to intense rainfall or dam release.',
+    actions: 'Move to higher ground right away. Never walk or drive through floodwater—turn around, don’t drown.'
+  },
+  {
+    term: 'Flash Flood Watch',
+    level: 'watch',
+    simple: 'Weather conditions are favorable for sudden flooding, though it is not guaranteed yet.',
+    actions: 'Stay alert for upgrades to a warning, charge devices, and avoid parking in low-lying areas.'
+  },
+  {
+    term: 'High Wind Advisory',
+    level: 'advisory',
+    simple: 'Strong gusts are expected that could blow around loose objects or knock down small tree limbs.',
+    actions: 'Secure outdoor furniture and trash bins, and use extra caution when driving high-profile vehicles.'
+  },
+  {
+    term: 'Heat Advisory',
+    level: 'advisory',
+    simple: 'Hot temperatures and humidity may cause heat-related illness during prolonged outdoor activity.',
+    actions: 'Drink water regularly, take breaks in shade or AC, and check on elderly neighbors and pets.'
+  }
+];
 
 function loadState(key, fallback) {
   try {
@@ -380,6 +420,29 @@ function applyDashboardLayout() {
   `).join('');
 }
 
+function renderTranslator() {
+  const q = document.getElementById('translator-search').value.trim().toLowerCase();
+  const lvl = document.getElementById('translator-filter').value;
+  const matches = THREAT_GUIDE.filter((item) => {
+    const okQ = !q || item.term.toLowerCase().includes(q) || item.simple.toLowerCase().includes(q) || item.actions.toLowerCase().includes(q);
+    const okL = lvl === 'all' || item.level === lvl;
+    return okQ && okL;
+  });
+  const el = document.getElementById('translator-results');
+  el.innerHTML = matches.length
+    ? matches.map((item) => `
+        <article class="entry-card ${item.level}">
+          <div class="entry-top">
+            <span class="entry-title">${escapeHtml(item.term)}</span>
+            <span class="sev-badge ${item.level}">${item.level}</span>
+          </div>
+          <p class="entry-notes" style="margin-bottom:6px;"><strong>What it means:</strong> ${escapeHtml(item.simple)}</p>
+          <p class="entry-notes"><strong>What to consider:</strong> ${escapeHtml(item.actions)}</p>
+        </article>
+      `).join('')
+    : '<p class="empty-state">No matching weather warning terms found.</p>';
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -387,6 +450,7 @@ function renderAll() {
   renderContacts();
   renderProfile();
   renderCalendar();
+  renderTranslator();
   applyDashboardLayout();
 }
 
@@ -446,7 +510,10 @@ document.getElementById('entry-form').addEventListener('submit', (e) => {
   entries.unshift(newEntry);
   saveState(STORAGE_KEYS.entries, entries);
   closeModal();
-  renderAll();
+  document.getElementById('translator-search').addEventListener('input', renderTranslator);
+document.getElementById('translator-filter').addEventListener('change', renderTranslator);
+
+renderAll();
   switchView('journal');
 });
 
@@ -474,14 +541,20 @@ document.body.addEventListener('click', (e) => {
     if (entry) {
       entry.status = entry.status === 'resolved' ? 'active' : 'resolved';
       saveState(STORAGE_KEYS.entries, entries);
-      renderAll();
+      document.getElementById('translator-search').addEventListener('input', renderTranslator);
+document.getElementById('translator-filter').addEventListener('change', renderTranslator);
+
+renderAll();
     }
   }
   const delBtn = e.target.closest('[data-delete-entry]');
   if (delBtn) {
     entries = entries.filter((item) => item.id !== delBtn.dataset.deleteEntry);
     saveState(STORAGE_KEYS.entries, entries);
-    renderAll();
+    document.getElementById('translator-search').addEventListener('input', renderTranslator);
+document.getElementById('translator-filter').addEventListener('change', renderTranslator);
+
+renderAll();
   }
 });
 
@@ -557,5 +630,8 @@ document.body.addEventListener('click', (e) => {
     }
   }
 });
+
+document.getElementById('translator-search').addEventListener('input', renderTranslator);
+document.getElementById('translator-filter').addEventListener('change', renderTranslator);
 
 renderAll();
