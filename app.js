@@ -101,8 +101,18 @@ const VIEW_META = {
   'safety-plan': { title: 'Safety Plan', subtitle: 'Emergency contacts & quick-reference protocols' },
   profile: { title: 'Weather Profile', subtitle: 'Location, units, household & alert preferences' },
   calendar: { title: 'Risk Calendar', subtitle: 'Upcoming weather risks, prep tasks & seasonal safety dates' },
-  translator: { title: 'Threat Translator', subtitle: 'Plain-language explanations & recommended safety actions' }
+  translator: { title: 'Threat Translator', subtitle: 'Plain-language explanations & recommended safety actions' },
+  explorer: { title: 'Pattern Explorer', subtitle: 'Interactive 7-day trends for temperature, rain, wind & pressure' }
 };
+
+const PATTERN_DATA = {
+  days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  tempC: [24, 26, 22, 19, 21, 25, 27],
+  rain: [2, 8, 24, 15, 4, 0, 1],
+  wind: [12, 18, 34, 28, 16, 10, 14],
+  pressure: [1016, 1012, 1004, 1008, 1015, 1019, 1018]
+};
+let activeMetric = 'temp';
 
 const THREAT_GUIDE = [
   {
@@ -443,6 +453,56 @@ function renderTranslator() {
     : '<p class="empty-state">No matching weather warning terms found.</p>';
 }
 
+function renderExplorer() {
+  const chartEl = document.getElementById('explorer-chart');
+  const summaryEl = document.getElementById('explorer-summary');
+  const isF = profile.units === 'F';
+  const meta = {
+    temp: {
+      values: PATTERN_DATA.tempC.map((c) => (isF ? Math.round((c * 9) / 5 + 32) : c)),
+      unit: isF ? '°F' : '°C',
+      max: isF ? 95 : 35,
+      cls: '',
+      text: `Daily temperature trend displayed in ${isF ? 'Fahrenheit (°F)' : 'Celsius (°C)'} based on your Weather Profile.`
+    },
+    rain: {
+      values: PATTERN_DATA.rain,
+      unit: ' mm',
+      max: 30,
+      cls: 'rain',
+      text: 'Peak rainfall mid-week (Wed–Thu) indicates elevated localized runoff and flash-flood watch potential.'
+    },
+    wind: {
+      values: PATTERN_DATA.wind,
+      unit: ' mph',
+      max: 40,
+      cls: 'wind',
+      text: 'Strongest gusts peak on Wednesday at 34 mph; secure loose outdoor items ahead of mid-week.'
+    },
+    pressure: {
+      values: PATTERN_DATA.pressure,
+      unit: ' hPa',
+      max: 1030,
+      min: 995,
+      cls: 'pressure',
+      text: 'Notable barometric drop on Wednesday signals an approaching storm system followed by high-pressure recovery.'
+    }
+  }[activeMetric];
+
+  summaryEl.textContent = meta.text;
+  const minVal = meta.min ?? 0;
+  chartEl.innerHTML = meta.values.map((v, i) => {
+    const pct = Math.max(8, Math.round(((v - minVal) / (meta.max - minVal)) * 100));
+    return `
+      <div class="bar-col">
+        <span class="bar-val">${v}${meta.unit}</span>
+        <div class="bar-fill ${meta.cls}" style="height:${pct}%"></div>
+        <span class="bar-label">${PATTERN_DATA.days[i]}</span>
+      </div>
+    `;
+  }).join('');
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -451,6 +511,7 @@ function renderAll() {
   renderProfile();
   renderCalendar();
   renderTranslator();
+  renderExplorer();
   applyDashboardLayout();
 }
 
@@ -513,6 +574,14 @@ document.getElementById('entry-form').addEventListener('submit', (e) => {
   document.getElementById('translator-search').addEventListener('input', renderTranslator);
 document.getElementById('translator-filter').addEventListener('change', renderTranslator);
 
+document.getElementById('explorer-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-metric]');
+  if (!btn) return;
+  activeMetric = btn.dataset.metric;
+  document.querySelectorAll('#explorer-tabs .mini-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  renderExplorer();
+});
+
 renderAll();
   switchView('journal');
 });
@@ -544,6 +613,14 @@ document.body.addEventListener('click', (e) => {
       document.getElementById('translator-search').addEventListener('input', renderTranslator);
 document.getElementById('translator-filter').addEventListener('change', renderTranslator);
 
+document.getElementById('explorer-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-metric]');
+  if (!btn) return;
+  activeMetric = btn.dataset.metric;
+  document.querySelectorAll('#explorer-tabs .mini-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  renderExplorer();
+});
+
 renderAll();
     }
   }
@@ -553,6 +630,14 @@ renderAll();
     saveState(STORAGE_KEYS.entries, entries);
     document.getElementById('translator-search').addEventListener('input', renderTranslator);
 document.getElementById('translator-filter').addEventListener('change', renderTranslator);
+
+document.getElementById('explorer-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-metric]');
+  if (!btn) return;
+  activeMetric = btn.dataset.metric;
+  document.querySelectorAll('#explorer-tabs .mini-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  renderExplorer();
+});
 
 renderAll();
   }
@@ -633,5 +718,13 @@ document.body.addEventListener('click', (e) => {
 
 document.getElementById('translator-search').addEventListener('input', renderTranslator);
 document.getElementById('translator-filter').addEventListener('change', renderTranslator);
+
+document.getElementById('explorer-tabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-metric]');
+  if (!btn) return;
+  activeMetric = btn.dataset.metric;
+  document.querySelectorAll('#explorer-tabs .mini-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  renderExplorer();
+});
 
 renderAll();

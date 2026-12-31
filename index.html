@@ -57,6 +57,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <span>Threat Translator</span>
         </button>
+        <button class="nav-item" data-view="explorer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Pattern Explorer</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -387,6 +391,22 @@
             </div>
           </div>
           <div id="translator-results" class="entry-list"></div>
+        </section>
+        <!-- View: Weather Pattern Explorer -->
+        <section class="view" id="view-explorer">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>7-Day Weather Pattern Explorer</h2>
+              <div class="explorer-tabs" id="explorer-tabs">
+                <button type="button" class="mini-btn active" data-metric="temp">Temperature</button>
+                <button type="button" class="mini-btn" data-metric="rain">Rainfall</button>
+                <button type="button" class="mini-btn" data-metric="wind">Wind</button>
+                <button type="button" class="mini-btn" data-metric="pressure">Pressure</button>
+              </div>
+            </div>
+            <p class="entry-notes" id="explorer-summary" style="margin-bottom:16px;"></p>
+            <div id="explorer-chart" class="bar-chart"></div>
+          </div>
         </section>
       </main>
     </div>
