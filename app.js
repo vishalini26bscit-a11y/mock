@@ -8,7 +8,16 @@ const STORAGE_KEYS = {
   diary: 'weatherlog_diary_v1',
   hazards: 'weatherlog_hazards_v1',
   community: 'weatherlog_community_v1',
-  locker: 'weatherlog_locker_v1'
+  locker: 'weatherlog_locker_v1',
+  actionPlans: 'weatherlog_action_plans_v1'
+};
+
+const DEFAULT_ACTION_PLANS = {
+  thunderstorm: { shelter: 'Interior windowless room on lowest floor', steps: '1. Unplug sensitive electronics.\n2. Secure outdoor items.\n3. Keep NOAA radio and flashlights nearby.' },
+  cyclone: { shelter: 'Reinforced interior room or designated public shelter', steps: '1. Board/protect exposed windows.\n2. Stock 3-day water & food.\n3. Follow local evacuation orders immediately.' },
+  flood: { shelter: 'Upper floor or high-ground evacuation point', steps: '1. Move valuables to higher shelves.\n2. Shut off main power if water approaches.\n3. Never drive through flooded roads.' },
+  heatwave: { shelter: 'Air-conditioned room or local cooling center', steps: '1. Hydrate frequently with water.\n2. Close blinds during peak sun.\n3. Check on elderly neighbors and pets.' },
+  other: { shelter: 'Household rally point (to be specified)', steps: '1. Monitor official alerts.\n2. Charge backup batteries.\n3. Notify family rally contact.' }
 };
 
 const DEFAULT_LOCKER = [
@@ -217,6 +226,7 @@ let diaryData = loadState(STORAGE_KEYS.diary, DEFAULT_DIARY);
 let hazards = loadState(STORAGE_KEYS.hazards, DEFAULT_HAZARDS);
 let communityReports = loadState(STORAGE_KEYS.community, DEFAULT_COMMUNITY);
 let lockerItems = loadState(STORAGE_KEYS.locker, DEFAULT_LOCKER);
+let actionPlans = loadState(STORAGE_KEYS.actionPlans, DEFAULT_ACTION_PLANS);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -684,6 +694,13 @@ function renderHistory() {
     : '<p class="empty-state">No weather history records yet.</p>';
 }
 
+function renderActionPlan() {
+  const key = document.getElementById('plan-event-select').value;
+  const plan = actionPlans[key] || { shelter: '', steps: '' };
+  document.getElementById('plan-shelter').value = plan.shelter;
+  document.getElementById('plan-steps').value = plan.steps;
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -699,6 +716,7 @@ function renderAll() {
   renderCommunity();
   renderLocker();
   renderHistory();
+  renderActionPlan();
   applyDashboardLayout();
 }
 
@@ -783,6 +801,19 @@ document.body.addEventListener('click', (e) => {
     saveState(STORAGE_KEYS.locker, lockerItems);
     renderLocker();
   }
+});
+
+document.getElementById('plan-event-select').addEventListener('change', renderActionPlan);
+document.getElementById('save-plan-btn').addEventListener('click', () => {
+  const key = document.getElementById('plan-event-select').value;
+  actionPlans[key] = {
+    shelter: document.getElementById('plan-shelter').value.trim(),
+    steps: document.getElementById('plan-steps').value.trim()
+  };
+  saveState(STORAGE_KEYS.actionPlans, actionPlans);
+  const badge = document.getElementById('plan-saved-badge');
+  badge.style.display = 'inline-block';
+  setTimeout(() => { badge.style.display = 'none'; }, 2500);
 });
 
 renderAll();
@@ -956,6 +987,19 @@ document.body.addEventListener('click', (e) => {
   }
 });
 
+document.getElementById('plan-event-select').addEventListener('change', renderActionPlan);
+document.getElementById('save-plan-btn').addEventListener('click', () => {
+  const key = document.getElementById('plan-event-select').value;
+  actionPlans[key] = {
+    shelter: document.getElementById('plan-shelter').value.trim(),
+    steps: document.getElementById('plan-steps').value.trim()
+  };
+  saveState(STORAGE_KEYS.actionPlans, actionPlans);
+  const badge = document.getElementById('plan-saved-badge');
+  badge.style.display = 'inline-block';
+  setTimeout(() => { badge.style.display = 'none'; }, 2500);
+});
+
 renderAll();
     }
   }
@@ -1093,6 +1137,19 @@ document.body.addEventListener('click', (e) => {
     saveState(STORAGE_KEYS.locker, lockerItems);
     renderLocker();
   }
+});
+
+document.getElementById('plan-event-select').addEventListener('change', renderActionPlan);
+document.getElementById('save-plan-btn').addEventListener('click', () => {
+  const key = document.getElementById('plan-event-select').value;
+  actionPlans[key] = {
+    shelter: document.getElementById('plan-shelter').value.trim(),
+    steps: document.getElementById('plan-steps').value.trim()
+  };
+  saveState(STORAGE_KEYS.actionPlans, actionPlans);
+  const badge = document.getElementById('plan-saved-badge');
+  badge.style.display = 'inline-block';
+  setTimeout(() => { badge.style.display = 'none'; }, 2500);
 });
 
 renderAll();
@@ -1302,6 +1359,19 @@ document.body.addEventListener('click', (e) => {
     saveState(STORAGE_KEYS.locker, lockerItems);
     renderLocker();
   }
+});
+
+document.getElementById('plan-event-select').addEventListener('change', renderActionPlan);
+document.getElementById('save-plan-btn').addEventListener('click', () => {
+  const key = document.getElementById('plan-event-select').value;
+  actionPlans[key] = {
+    shelter: document.getElementById('plan-shelter').value.trim(),
+    steps: document.getElementById('plan-steps').value.trim()
+  };
+  saveState(STORAGE_KEYS.actionPlans, actionPlans);
+  const badge = document.getElementById('plan-saved-badge');
+  badge.style.display = 'inline-block';
+  setTimeout(() => { badge.style.display = 'none'; }, 2500);
 });
 
 renderAll();

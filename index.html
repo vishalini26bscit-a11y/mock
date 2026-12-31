@@ -294,6 +294,36 @@
               </div>
             </div>
           </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <div class="panel-header">
+              <h2>Personal Emergency Action Planner</h2>
+              <span class="status-tag resolved" id="plan-saved-badge" style="display:none;">Saved</span>
+            </div>
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-row">
+                <label for="plan-event-select">Select Severe Weather Event</label>
+                <select id="plan-event-select" class="select">
+                  <option value="thunderstorm">Thunderstorm</option>
+                  <option value="cyclone">Cyclone / Hurricane</option>
+                  <option value="flood">Flash Flood</option>
+                  <option value="heatwave">Heatwave</option>
+                  <option value="other">Other Severe Weather</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="plan-shelter">Designated Safe Shelter / Rally Point</label>
+                <input type="text" id="plan-shelter" class="input" placeholder="e.g., Ground floor interior hallway" />
+              </div>
+            </div>
+            <div class="form-row" style="margin-bottom:10px;">
+              <label for="plan-steps">Personalized Action Steps</label>
+              <textarea id="plan-steps" class="textarea" rows="3" placeholder="Step-by-step instructions tailored to your household..."></textarea>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-primary" id="save-plan-btn">Save Action Plan</button>
+            </div>
+          </div>
         </section>
 
         <!-- View: Personal Weather Profile -->
@@ -469,6 +499,36 @@
                 <h3>“A Watch and a Warning mean the same thing.”</h3>
                 <p><strong>Fact:</strong> A <em>Watch</em> means conditions are favorable to develop. A <em>Warning</em> means the hazard is happening now or imminent.</p>
               </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <div class="panel-header">
+              <h2>Personal Emergency Action Planner</h2>
+              <span class="status-tag resolved" id="plan-saved-badge" style="display:none;">Saved</span>
+            </div>
+            <div class="form-grid" style="margin-bottom:10px;">
+              <div class="form-row">
+                <label for="plan-event-select">Select Severe Weather Event</label>
+                <select id="plan-event-select" class="select">
+                  <option value="thunderstorm">Thunderstorm</option>
+                  <option value="cyclone">Cyclone / Hurricane</option>
+                  <option value="flood">Flash Flood</option>
+                  <option value="heatwave">Heatwave</option>
+                  <option value="other">Other Severe Weather</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label for="plan-shelter">Designated Safe Shelter / Rally Point</label>
+                <input type="text" id="plan-shelter" class="input" placeholder="e.g., Ground floor interior hallway" />
+              </div>
+            </div>
+            <div class="form-row" style="margin-bottom:10px;">
+              <label for="plan-steps">Personalized Action Steps</label>
+              <textarea id="plan-steps" class="textarea" rows="3" placeholder="Step-by-step instructions tailored to your household..."></textarea>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-primary" id="save-plan-btn">Save Action Plan</button>
             </div>
           </div>
         </section>
