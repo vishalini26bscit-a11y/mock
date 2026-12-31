@@ -2072,3 +2072,11 @@ if (aiForm) {
 
 // Keyboard shortcut: Escape closes alert modal
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+// Network status indicator
+function updateNetworkStatus() {
+  const el = document.getElementById('sidebar-status-text');
+  if (el) el.textContent = navigator.onLine ? 'Monitoring Active' : 'Offline Mode (Local)';
+}
+window.addEventListener('online', updateNetworkStatus);
+window.addEventListener('offline', updateNetworkStatus);
