@@ -2091,3 +2091,10 @@ window.exportWeatherLogData = function() {
   a.download = 'weatherlog-backup.json';
   a.click();
 };
+
+// Quick safety reference
+const QUICK_SAFETY_TIPS = [
+  'Check your NOAA weather radio batteries each season.',
+  'Never walk or drive through flooded roadways.',
+  'Keep at least 3 days of drinking water per household member.'
+];
