@@ -1028,3 +1028,5 @@ body {
   .sidebar, .topbar, .btn, .modal-backdrop { display: none !important; }
   .content { padding: 0; max-width: 100%; }
 }
+
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
