@@ -637,6 +637,52 @@ body {
   color: var(--text-muted);
 }
 
+/* Weather Impact Mapper */
+.impact-map {
+  position: relative;
+  height: 290px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 55%, #e2e8f0 100%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+.map-road {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.map-road.h1 { left: 0; right: 0; top: 34%; height: 10px; }
+.map-road.h2 { left: 0; right: 0; top: 70%; height: 8px; }
+.map-road.v1 { top: 0; bottom: 0; left: 28%; width: 10px; }
+.map-road.v2 { top: 0; bottom: 0; left: 68%; width: 8px; }
+
+.map-label {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+  pointer-events: none;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.map-pin {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.3);
+}
+
+.map-pin.flood { background: #2563eb; }
+.map-pin.tree { background: #16a34a; }
+.map-pin.road { background: var(--warning); }
+.map-pin.power { background: var(--emergency); }
+
 /* Pattern Explorer */
 .explorer-tabs {
   display: flex;

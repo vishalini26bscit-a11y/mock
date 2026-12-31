@@ -5,8 +5,14 @@ const STORAGE_KEYS = {
   calendar: 'weatherlog_calendar_v1',
   layout: 'weatherlog_dashboard_layout_v1',
   vuln: 'weatherlog_vulnerability_v1',
-  diary: 'weatherlog_diary_v1'
+  diary: 'weatherlog_diary_v1',
+  hazards: 'weatherlog_hazards_v1'
 };
+
+const DEFAULT_HAZARDS = [
+  { id: 'hz-1', type: 'flood', x: 28, y: 70, desc: 'Standing water covering right lane near River Valley bridge.' },
+  { id: 'hz-2', type: 'tree', x: 68, y: 34, desc: 'Large oak limb blocking sidewalk on East Ridge Ave.' }
+];
 
 const DEFAULT_DIARY = {
   before: 'Partly cloudy, light breeze (8 mph). Gutters cleared and outdoor items secured.',
@@ -119,7 +125,8 @@ const VIEW_META = {
   profile: { title: 'Weather Profile', subtitle: 'Location, units, household & alert preferences' },
   calendar: { title: 'Risk Calendar', subtitle: 'Upcoming weather risks, prep tasks & seasonal safety dates' },
   translator: { title: 'Threat Translator', subtitle: 'Plain-language explanations & recommended safety actions' },
-  explorer: { title: 'Pattern Explorer', subtitle: 'Interactive 7-day trends for temperature, rain, wind & pressure' }
+  explorer: { title: 'Pattern Explorer', subtitle: 'Interactive 7-day trends for temperature, rain, wind & pressure' },
+  mapper: { title: 'Impact Mapper', subtitle: 'Mark flooding, fallen trees, road damage & outages on the map' }
 };
 
 const PATTERN_DATA = {
@@ -190,6 +197,7 @@ let calendarEvents = loadState(STORAGE_KEYS.calendar, DEFAULT_CALENDAR);
 let dashboardLayout = loadState(STORAGE_KEYS.layout, DEFAULT_LAYOUT);
 let vulnItems = loadState(STORAGE_KEYS.vuln, VULN_QUESTIONS);
 let diaryData = loadState(STORAGE_KEYS.diary, DEFAULT_DIARY);
+let hazards = loadState(STORAGE_KEYS.hazards, DEFAULT_HAZARDS);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -556,6 +564,34 @@ function renderDiary() {
   document.getElementById('diary-after').value = diaryData.after || '';
 }
 
+function renderHazards() {
+  const pinsEl = document.getElementById('map-pins');
+  const listEl = document.getElementById('hazard-list');
+  const labels = {
+    flood: { text: 'Flooding', cls: 'advisory' },
+    tree: { text: 'Fallen Tree', cls: 'watch' },
+    road: { text: 'Road Damage', cls: 'warning' },
+    power: { text: 'Power Outage', cls: 'emergency' }
+  };
+  pinsEl.innerHTML = hazards.map((h) => `
+    <div class="map-pin ${h.type}" style="left:${h.x}%;top:${h.y}%;" title="${escapeHtml(h.desc)}"></div>
+  `).join('');
+  listEl.innerHTML = hazards.length
+    ? hazards.map((h) => {
+        const m = labels[h.type] || labels.flood;
+        return `
+          <article class="entry-card ${m.cls}">
+            <div class="entry-top">
+              <span class="sev-badge ${m.cls}">${m.text}</span>
+              <button class="mini-btn danger" data-delete-hazard="${h.id}">Remove</button>
+            </div>
+            <p class="entry-notes">${escapeHtml(h.desc)}</p>
+          </article>
+        `;
+      }).join('')
+    : '<p class="empty-state">Click anywhere on the map to record a hazard.</p>';
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -567,6 +603,7 @@ function renderAll() {
   renderTranslator();
   renderExplorer();
   renderDiary();
+  renderHazards();
   applyDashboardLayout();
 }
 
@@ -685,9 +722,26 @@ document.getElementById('save-diary-btn').addEventListener('click', () => {
     after: document.getElementById('diary-after').value.trim()
   };
   saveState(STORAGE_KEYS.diary, diaryData);
-  const badge = document.getElementById('diary-saved-badge');
-  badge.style.display = 'inline-block';
-  setTimeout(() => { badge.style.display = 'none'; }, 2500);
+document.getElementById('impact-map').addEventListener('click', (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+  const type = document.getElementById('pin-type').value;
+  const descInput = document.getElementById('pin-desc');
+  const desc = descInput.value.trim() || `Observed ${type} hazard at (${x}%, ${y}%).`;
+  hazards.unshift({ id: `hz-${Date.now()}`, type, x, y, desc });
+  saveState(STORAGE_KEYS.hazards, hazards);
+  descInput.value = '';
+  renderHazards();
+});
+
+document.body.addEventListener('click', (e) => {
+  const delHz = e.target.closest('[data-delete-hazard]');
+  if (delHz) {
+    hazards = hazards.filter((h) => h.id !== delHz.dataset.deleteHazard);
+    saveState(STORAGE_KEYS.hazards, hazards);
+    renderHazards();
+  }
 });
 
 renderAll();
@@ -715,9 +769,26 @@ document.getElementById('save-diary-btn').addEventListener('click', () => {
     after: document.getElementById('diary-after').value.trim()
   };
   saveState(STORAGE_KEYS.diary, diaryData);
-  const badge = document.getElementById('diary-saved-badge');
-  badge.style.display = 'inline-block';
-  setTimeout(() => { badge.style.display = 'none'; }, 2500);
+document.getElementById('impact-map').addEventListener('click', (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+  const type = document.getElementById('pin-type').value;
+  const descInput = document.getElementById('pin-desc');
+  const desc = descInput.value.trim() || `Observed ${type} hazard at (${x}%, ${y}%).`;
+  hazards.unshift({ id: `hz-${Date.now()}`, type, x, y, desc });
+  saveState(STORAGE_KEYS.hazards, hazards);
+  descInput.value = '';
+  renderHazards();
+});
+
+document.body.addEventListener('click', (e) => {
+  const delHz = e.target.closest('[data-delete-hazard]');
+  if (delHz) {
+    hazards = hazards.filter((h) => h.id !== delHz.dataset.deleteHazard);
+    saveState(STORAGE_KEYS.hazards, hazards);
+    renderHazards();
+  }
 });
 
 renderAll();
@@ -815,9 +886,26 @@ document.getElementById('save-diary-btn').addEventListener('click', () => {
     after: document.getElementById('diary-after').value.trim()
   };
   saveState(STORAGE_KEYS.diary, diaryData);
-  const badge = document.getElementById('diary-saved-badge');
-  badge.style.display = 'inline-block';
-  setTimeout(() => { badge.style.display = 'none'; }, 2500);
+document.getElementById('impact-map').addEventListener('click', (e) => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+  const type = document.getElementById('pin-type').value;
+  const descInput = document.getElementById('pin-desc');
+  const desc = descInput.value.trim() || `Observed ${type} hazard at (${x}%, ${y}%).`;
+  hazards.unshift({ id: `hz-${Date.now()}`, type, x, y, desc });
+  saveState(STORAGE_KEYS.hazards, hazards);
+  descInput.value = '';
+  renderHazards();
+});
+
+document.body.addEventListener('click', (e) => {
+  const delHz = e.target.closest('[data-delete-hazard]');
+  if (delHz) {
+    hazards = hazards.filter((h) => h.id !== delHz.dataset.deleteHazard);
+    saveState(STORAGE_KEYS.hazards, hazards);
+    renderHazards();
+  }
 });
 
 renderAll();
