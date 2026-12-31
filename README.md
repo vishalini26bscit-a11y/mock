@@ -12,3 +12,8 @@ A modern severe-weather preparedness and alert journal built with a clean, profe
 ## Getting Started
 
 Open `index.html` in any modern web browser. No build step required.
+
+## Safety & Education Modules
+- **Threat Translator & Alert Severity Interpreter**: Plain-language explanations for Advisory, Watch, Warning, and Emergency tiers.
+- **Weather Myth Buster & Flashcards**: Science-backed severe-weather facts and interactive study cards.
+- **Emergency Simulator, Decision Challenge & Championship**: Scenario-based learning with scoring and achievements.
