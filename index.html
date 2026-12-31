@@ -939,6 +939,27 @@
             </div>
           </div>
         </section>
+        <!-- View: Damage Documentation Assistant -->
+        <div class="panel" style="margin:0 28px 24px;max-width:1144px;">
+          <div class="panel-header">
+            <h2>Damage Documentation Assistant</h2>
+            <span class="sev-badge warning">Claim-Ready</span>
+          </div>
+          <form id="damage-form" class="form" style="margin-bottom:14px;">
+            <div class="form-grid">
+              <input type="text" id="dmg-area" class="input" required placeholder="Property area (e.g., Garage Roof)" />
+              <input type="text" id="dmg-item" class="input" required placeholder="Affected belonging (e.g., Storage boxes)" />
+            </div>
+            <div class="form-row">
+              <textarea id="dmg-desc" class="textarea" rows="2" required placeholder="Structured description of damage, date/time, and immediate mitigation..."></textarea>
+            </div>
+            <div class="modal-actions">
+              <button type="submit" class="btn btn-primary">Record Damage</button>
+            </div>
+          </form>
+          <div id="damage-list" class="entry-list compact"></div>
+        </div>
+
         <!-- View: Personal Weather History -->
         <section class="view" id="view-history">
           <div class="panel">

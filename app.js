@@ -1915,3 +1915,48 @@ if (recForm) {
   });
   renderRecovery();
 }
+
+// Damage Documentation Assistant
+const DMG_KEY = 'weatherlog_damage_v1';
+let damageRecords = loadState(DMG_KEY, [
+  { id: 'dm-1', area: 'Side Fence', item: 'Wooden panels (2 sections)', desc: 'Leaning after high wind gusts; braced temporarily.' }
+]);
+function renderDamage() {
+  const el = document.getElementById('damage-list');
+  if (!el) return;
+  el.innerHTML = damageRecords.length
+    ? damageRecords.map((d) => `
+      <article class="entry-card warning">
+        <div class="entry-top">
+          <span class="entry-title">${escapeHtml(d.area)} — ${escapeHtml(d.item)}</span>
+          <button type="button" class="mini-btn danger" data-del-dmg="${d.id}">Remove</button>
+        </div>
+        <p class="entry-notes">${escapeHtml(d.desc)}</p>
+      </article>
+    `).join('')
+    : '<p class="empty-state">No property damage records documented yet.</p>';
+}
+const dmgForm = document.getElementById('damage-form');
+if (dmgForm) {
+  dmgForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    damageRecords.unshift({
+      id: `dm-${Date.now()}`,
+      area: document.getElementById('dmg-area').value.trim(),
+      item: document.getElementById('dmg-item').value.trim(),
+      desc: document.getElementById('dmg-desc').value.trim()
+    });
+    saveState(DMG_KEY, damageRecords);
+    e.target.reset();
+    renderDamage();
+  });
+  document.body.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del-dmg]');
+    if (del) {
+      damageRecords = damageRecords.filter((d) => d.id !== del.dataset.delDmg);
+      saveState(DMG_KEY, damageRecords);
+      renderDamage();
+    }
+  });
+  renderDamage();
+}
