@@ -238,6 +238,7 @@ function renderEntryCard(entry, compact = false) {
         <span>${formatTime(entry.timestamp)}</span>
       </div>
       ${entry.notes ? `<p class="entry-notes">${escapeHtml(entry.notes)}</p>` : ''}
+      ${entry.photo ? `<img src="${entry.photo}" alt="Incident photo" style="margin-top:8px;max-width:100%;max-height:180px;border-radius:8px;object-fit:cover;border:1px solid var(--border);" />` : ''}
       ${compact ? '' : `
         <div class="entry-actions">
           <button class="mini-btn" data-toggle-status="${entry.id}">
@@ -598,42 +599,33 @@ document.getElementById('entry-modal').addEventListener('click', (e) => {
 
 document.getElementById('entry-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const newEntry = {
-    id: `wl-${Date.now()}`,
-    title: document.getElementById('entry-title').value.trim(),
-    severity: document.getElementById('entry-severity').value,
-    status: document.getElementById('entry-status').value,
-    location: document.getElementById('entry-location').value.trim(),
-    notes: document.getElementById('entry-notes').value.trim(),
-    timestamp: new Date().toISOString()
+  const saveEntry = (photoData) => {
+    const newEntry = {
+      id: `wl-${Date.now()}`,
+      title: document.getElementById('entry-title').value.trim(),
+      severity: document.getElementById('entry-severity').value,
+      status: document.getElementById('entry-status').value,
+      location: document.getElementById('entry-location').value.trim(),
+      notes: document.getElementById('entry-notes').value.trim(),
+      photo: photoData || '',
+      timestamp: new Date().toISOString()
+    };
+    entries.unshift(newEntry);
+    saveState(STORAGE_KEYS.entries, entries);
+    closeModal();
+    renderAll();
+    switchView('journal');
   };
-  entries.unshift(newEntry);
-  saveState(STORAGE_KEYS.entries, entries);
-  closeModal();
-  document.getElementById('translator-search').addEventListener('input', renderTranslator);
-document.getElementById('translator-filter').addEventListener('change', renderTranslator);
 
-document.getElementById('explorer-tabs').addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-metric]');
-  if (!btn) return;
-  activeMetric = btn.dataset.metric;
-  document.querySelectorAll('#explorer-tabs .mini-btn').forEach((b) => b.classList.toggle('active', b === btn));
-  renderExplorer();
-});
-
-document.body.addEventListener('change', (e) => {
-  if (e.target.matches('[data-vuln-id]')) {
-    const item = vulnItems.find((v) => v.id === e.target.dataset.vulnId);
-    if (item) {
-      item.checked = e.target.checked;
-      saveState(STORAGE_KEYS.vuln, vulnItems);
-      renderVulnerability();
-    }
+  const fileInput = document.getElementById('entry-photo');
+  const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => saveEntry(reader.result);
+    reader.readAsDataURL(file);
+  } else {
+    saveEntry('');
   }
-});
-
-renderAll();
-  switchView('journal');
 });
 
 document.getElementById('search-input').addEventListener('input', renderJournal);
