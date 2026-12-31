@@ -887,6 +887,30 @@
             </div>
           </div>
         </section>
+        <!-- View: Community Assistance Board -->
+        <section class="panel" style="margin:0 28px 24px;max-width:1144px;">
+          <div class="panel-header">
+            <h2>Community Assistance Board</h2>
+            <span class="risk-updated">Moderated mutual aid</span>
+          </div>
+          <form id="assist-form" class="form" style="margin-bottom:14px;">
+            <div class="form-grid">
+              <select id="as-type" class="select">
+                <option value="request">Request for Assistance</option>
+                <option value="offer">Available Support Resource</option>
+              </select>
+              <input type="text" id="as-area" class="input" required placeholder="Area / Street (e.g., West Park)" />
+            </div>
+            <div class="form-row">
+              <input type="text" id="as-desc" class="input" required placeholder="Describe what is needed or offered (e.g., Generator charging, drinking water)..." />
+            </div>
+            <div class="modal-actions">
+              <button type="submit" class="btn btn-primary">Post to Board</button>
+            </div>
+          </form>
+          <div id="assist-list" class="entry-list compact"></div>
+        </section>
+
         <!-- View: Weather Evidence Locker -->
         <section class="view" id="view-locker">
           <div class="two-col">

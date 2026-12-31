@@ -1960,3 +1960,60 @@ if (dmgForm) {
   });
   renderDamage();
 }
+
+// Community Assistance Board
+const AS_KEY = 'weatherlog_assist_v1';
+let assistPosts = loadState(AS_KEY, [
+  { id: 'as-1', type: 'offer', area: 'Northside', desc: 'Spare phone charging station available on porch until 9 PM.', approved: true },
+  { id: 'as-2', type: 'request', area: 'River Valley', desc: 'Need help moving fallen tree limb off driveway entrance.', approved: false }
+]);
+function renderAssist() {
+  const el = document.getElementById('assist-list');
+  if (!el) return;
+  el.innerHTML = assistPosts.length
+    ? assistPosts.map((p) => `
+      <article class="entry-card ${p.type === 'offer' ? 'advisory' : 'warning'}">
+        <div class="entry-top">
+          <span class="sev-badge ${p.type === 'offer' ? 'advisory' : 'warning'}">${p.type === 'offer' ? 'Resource Offered' : 'Assistance Needed'}</span>
+          <span class="status-tag ${p.approved ? 'resolved' : ''}">${p.approved ? 'Approved' : 'Pending Review'}</span>
+        </div>
+        <div class="entry-meta"><span>${escapeHtml(p.area)}</span></div>
+        <p class="entry-notes">${escapeHtml(p.desc)}</p>
+        <div class="entry-actions">
+          ${p.approved ? '' : `<button type="button" class="mini-btn" data-approve-as="${p.id}">Approve</button>`}
+          <button type="button" class="mini-btn danger" data-del-as="${p.id}">Remove</button>
+        </div>
+      </article>
+    `).join('')
+    : '<p class="empty-state">No assistance posts yet.</p>';
+}
+const assistForm = document.getElementById('assist-form');
+if (assistForm) {
+  assistForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    assistPosts.unshift({
+      id: `as-${Date.now()}`,
+      type: document.getElementById('as-type').value,
+      area: document.getElementById('as-area').value.trim(),
+      desc: document.getElementById('as-desc').value.trim(),
+      approved: false
+    });
+    saveState(AS_KEY, assistPosts);
+    e.target.reset();
+    renderAssist();
+  });
+  document.body.addEventListener('click', (e) => {
+    const appBtn = e.target.closest('[data-approve-as]');
+    if (appBtn) {
+      const p = assistPosts.find((i) => i.id === appBtn.dataset.approveAs);
+      if (p) { p.approved = true; saveState(AS_KEY, assistPosts); renderAssist(); }
+    }
+    const delBtn = e.target.closest('[data-del-as]');
+    if (delBtn) {
+      assistPosts = assistPosts.filter((i) => i.id !== delBtn.dataset.delAs);
+      saveState(AS_KEY, assistPosts);
+      renderAssist();
+    }
+  });
+  renderAssist();
+}
