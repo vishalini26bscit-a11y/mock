@@ -1863,3 +1863,55 @@ if (fcCard) {
   });
   renderFlashcard();
 }
+
+// Post-Disaster Recovery Journal
+const REC_KEY = 'weatherlog_recovery_v1';
+let recoveryItems = loadState(REC_KEY, [
+  { id: 'rec-1', task: 'Clear fallen branch debris from driveway', cost: 0, status: 'completed' },
+  { id: 'rec-2', task: 'Inspect gutter brackets & downspout', cost: 85, status: 'pending' }
+]);
+function renderRecovery() {
+  const list = document.getElementById('recovery-list');
+  const totalEl = document.getElementById('rec-total-expense');
+  if (!list || !totalEl) return;
+  const total = recoveryItems.reduce((sum, i) => sum + (Number(i.cost) || 0), 0);
+  totalEl.textContent = `Total: $${total.toFixed(2)}`;
+  list.innerHTML = recoveryItems.length
+    ? recoveryItems.map((i) => `
+      <article class="entry-card ${i.status === 'completed' ? 'advisory' : 'watch'}">
+        <div class="entry-top">
+          <span class="entry-title">${escapeHtml(i.task)}</span>
+          <span class="status-tag ${i.status === 'completed' ? 'resolved' : ''}">${i.status}</span>
+        </div>
+        <div class="entry-meta"><span>Expense: $${(Number(i.cost) || 0).toFixed(2)}</span></div>
+        <div class="entry-actions">
+          <button type="button" class="mini-btn danger" data-del-rec="${i.id}">Remove</button>
+        </div>
+      </article>
+    `).join('')
+    : '<p class="empty-state">No recovery tasks logged yet.</p>';
+}
+const recForm = document.getElementById('recovery-form');
+if (recForm) {
+  recForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    recoveryItems.unshift({
+      id: `rec-${Date.now()}`,
+      task: document.getElementById('rec-task').value.trim(),
+      cost: Number(document.getElementById('rec-cost').value) || 0,
+      status: document.getElementById('rec-status').value
+    });
+    saveState(REC_KEY, recoveryItems);
+    e.target.reset();
+    renderRecovery();
+  });
+  document.body.addEventListener('click', (e) => {
+    const del = e.target.closest('[data-del-rec]');
+    if (del) {
+      recoveryItems = recoveryItems.filter((i) => i.id !== del.dataset.delRec);
+      saveState(REC_KEY, recoveryItems);
+      renderRecovery();
+    }
+  });
+  renderRecovery();
+}
