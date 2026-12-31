@@ -3,8 +3,18 @@ const STORAGE_KEYS = {
   checklist: 'weatherlog_checklist_v1',
   profile: 'weatherlog_profile_v1',
   calendar: 'weatherlog_calendar_v1',
-  layout: 'weatherlog_dashboard_layout_v1'
+  layout: 'weatherlog_dashboard_layout_v1',
+  vuln: 'weatherlog_vulnerability_v1'
 };
+
+const VULN_QUESTIONS = [
+  { id: 'v1', label: 'Home is in a low-lying area or near poor street drainage', checked: false },
+  { id: 'v2', label: 'Large overhanging trees or weak limbs near roof/power lines', checked: false },
+  { id: 'v3', label: 'No backup generator or high-capacity battery power', checked: true },
+  { id: 'v4', label: 'No basement or reinforced interior storm shelter', checked: false },
+  { id: 'v5', label: 'Large unprotected windows facing prevailing winds', checked: false },
+  { id: 'v6', label: 'Medical equipment or mobility needs during power outages', checked: false }
+];
 
 const DEFAULT_LAYOUT = [
   { id: 'banner', label: 'Active Alert Banner', visible: true },
@@ -171,6 +181,7 @@ let checklist = loadState(STORAGE_KEYS.checklist, DEFAULT_CHECKLIST);
 let profile = loadState(STORAGE_KEYS.profile, DEFAULT_PROFILE);
 let calendarEvents = loadState(STORAGE_KEYS.calendar, DEFAULT_CALENDAR);
 let dashboardLayout = loadState(STORAGE_KEYS.layout, DEFAULT_LAYOUT);
+let vulnItems = loadState(STORAGE_KEYS.vuln, VULN_QUESTIONS);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -503,10 +514,38 @@ function renderExplorer() {
   }).join('');
 }
 
+function renderVulnerability() {
+  const listEl = document.getElementById('vuln-questionnaire');
+  listEl.innerHTML = vulnItems.map((v) => `
+    <label class="check-item">
+      <input type="checkbox" data-vuln-id="${v.id}" ${v.checked ? 'checked' : ''} />
+      <span>${escapeHtml(v.label)}</span>
+    </label>
+  `).join('');
+
+  const count = vulnItems.filter((v) => v.checked).length;
+  const badge = document.getElementById('vuln-badge');
+  const summary = document.getElementById('vuln-summary');
+  if (count >= 4) {
+    badge.className = 'sev-badge emergency';
+    badge.textContent = 'Elevated Risk';
+    summary.textContent = `${count} vulnerabilities identified — prioritize backup power, drainage checks, and shelter planning.`;
+  } else if (count >= 2) {
+    badge.className = 'sev-badge warning';
+    badge.textContent = 'Moderate Risk';
+    summary.textContent = `${count} vulnerabilities identified — schedule preventative maintenance before severe weather.`;
+  } else {
+    badge.className = 'sev-badge advisory';
+    badge.textContent = 'Low Risk';
+    summary.textContent = `${count} vulnerability identified — maintain routine preparedness checks.`;
+  }
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
   renderPreparedness();
+  renderVulnerability();
   renderContacts();
   renderProfile();
   renderCalendar();
@@ -582,6 +621,17 @@ document.getElementById('explorer-tabs').addEventListener('click', (e) => {
   renderExplorer();
 });
 
+document.body.addEventListener('change', (e) => {
+  if (e.target.matches('[data-vuln-id]')) {
+    const item = vulnItems.find((v) => v.id === e.target.dataset.vulnId);
+    if (item) {
+      item.checked = e.target.checked;
+      saveState(STORAGE_KEYS.vuln, vulnItems);
+      renderVulnerability();
+    }
+  }
+});
+
 renderAll();
   switchView('journal');
 });
@@ -621,6 +671,17 @@ document.getElementById('explorer-tabs').addEventListener('click', (e) => {
   renderExplorer();
 });
 
+document.body.addEventListener('change', (e) => {
+  if (e.target.matches('[data-vuln-id]')) {
+    const item = vulnItems.find((v) => v.id === e.target.dataset.vulnId);
+    if (item) {
+      item.checked = e.target.checked;
+      saveState(STORAGE_KEYS.vuln, vulnItems);
+      renderVulnerability();
+    }
+  }
+});
+
 renderAll();
     }
   }
@@ -637,6 +698,17 @@ document.getElementById('explorer-tabs').addEventListener('click', (e) => {
   activeMetric = btn.dataset.metric;
   document.querySelectorAll('#explorer-tabs .mini-btn').forEach((b) => b.classList.toggle('active', b === btn));
   renderExplorer();
+});
+
+document.body.addEventListener('change', (e) => {
+  if (e.target.matches('[data-vuln-id]')) {
+    const item = vulnItems.find((v) => v.id === e.target.dataset.vulnId);
+    if (item) {
+      item.checked = e.target.checked;
+      saveState(STORAGE_KEYS.vuln, vulnItems);
+      renderVulnerability();
+    }
+  }
 });
 
 renderAll();
@@ -725,6 +797,17 @@ document.getElementById('explorer-tabs').addEventListener('click', (e) => {
   activeMetric = btn.dataset.metric;
   document.querySelectorAll('#explorer-tabs .mini-btn').forEach((b) => b.classList.toggle('active', b === btn));
   renderExplorer();
+});
+
+document.body.addEventListener('change', (e) => {
+  if (e.target.matches('[data-vuln-id]')) {
+    const item = vulnItems.find((v) => v.id === e.target.dataset.vulnId);
+    if (item) {
+      item.checked = e.target.checked;
+      saveState(STORAGE_KEYS.vuln, vulnItems);
+      renderVulnerability();
+    }
+  }
 });
 
 renderAll();
