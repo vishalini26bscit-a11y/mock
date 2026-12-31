@@ -2080,3 +2080,14 @@ function updateNetworkStatus() {
 }
 window.addEventListener('online', updateNetworkStatus);
 window.addEventListener('offline', updateNetworkStatus);
+
+// Export WeatherLog data as JSON
+window.exportWeatherLogData = function() {
+  const payload = {};
+  Object.values(STORAGE_KEYS).forEach((k) => { payload[k] = loadState(k, null); });
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'weatherlog-backup.json';
+  a.click();
+};
