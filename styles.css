@@ -637,6 +637,56 @@ body {
   color: var(--text-muted);
 }
 
+/* Severity Interpreter */
+.severity-scale {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.sev-tier {
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--advisory);
+  border-radius: 10px;
+  padding: 14px;
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sev-tier.advisory { border-top-color: var(--advisory); }
+.sev-tier.watch { border-top-color: var(--watch); }
+.sev-tier.warning { border-top-color: var(--warning); }
+.sev-tier.emergency { border-top-color: var(--emergency); }
+
+.sev-tier h3 {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sev-tier p {
+  font-size: 12px;
+  color: #334155;
+}
+
+.sev-tier small {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 960px) {
+  .severity-scale { grid-template-columns: repeat(2, 1fr); }
+  .risk-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .severity-scale, .risk-grid, .reminder-list { grid-template-columns: 1fr; }
+}
+
 /* Safety Plan */
 .risk-panel {
   margin-bottom: 18px;
