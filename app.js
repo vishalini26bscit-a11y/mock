@@ -142,7 +142,8 @@ const VIEW_META = {
   explorer: { title: 'Pattern Explorer', subtitle: 'Interactive 7-day trends for temperature, rain, wind & pressure' },
   mapper: { title: 'Impact Mapper', subtitle: 'Mark flooding, fallen trees, road damage & outages on the map' },
   community: { title: 'Community', subtitle: 'Moderated local weather observations & verified reports' },
-  locker: { title: 'Evidence Locker', subtitle: 'Organize photos, videos, documents & incident records' }
+  locker: { title: 'Evidence Locker', subtitle: 'Organize photos, videos, documents & incident records' },
+  history: { title: 'Weather History', subtitle: 'Unified chronological timeline of incidents & prep activities' }
 };
 
 const PATTERN_DATA = {
@@ -660,6 +661,29 @@ function renderLocker() {
     : '<p class="empty-state">No evidence records in this category.</p>';
 }
 
+function renderHistory() {
+  const combined = [
+    ...entries.map((e) => ({ date: e.timestamp.slice(0, 10), kind: 'Incident', cls: e.severity, title: e.title, detail: `${e.location} — ${e.notes || e.status}` })),
+    ...calendarEvents.map((c) => ({ date: c.date, kind: 'Preparedness', cls: 'watch', title: c.title, detail: c.notes || c.type })),
+    ...lockerItems.map((l) => ({ date: l.date, kind: 'Evidence', cls: 'advisory', title: l.title, detail: l.notes || l.type })),
+    ...communityReports.map((r) => ({ date: new Date().toISOString().slice(0, 10), kind: 'Observation', cls: r.verified ? 'advisory' : 'warning', title: `${r.author} (${r.area})`, detail: r.text }))
+  ].sort((a, b) => b.date.localeCompare(a.date));
+
+  document.getElementById('history-count').textContent = `${combined.length} records`;
+  document.getElementById('history-timeline').innerHTML = combined.length
+    ? combined.map((item) => `
+        <article class="entry-card ${item.cls}">
+          <div class="entry-top">
+            <span class="entry-title">${escapeHtml(item.title)}</span>
+            <span class="sev-badge ${item.cls}">${item.kind}</span>
+          </div>
+          <div class="entry-meta"><span>${escapeHtml(item.date)}</span></div>
+          <p class="entry-notes">${escapeHtml(item.detail)}</p>
+        </article>
+      `).join('')
+    : '<p class="empty-state">No weather history records yet.</p>';
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -674,6 +698,7 @@ function renderAll() {
   renderHazards();
   renderCommunity();
   renderLocker();
+  renderHistory();
   applyDashboardLayout();
 }
 
