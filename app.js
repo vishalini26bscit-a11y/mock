@@ -1,8 +1,15 @@
 const STORAGE_KEYS = {
   entries: 'weatherlog_entries_v1',
   checklist: 'weatherlog_checklist_v1',
-  profile: 'weatherlog_profile_v1'
+  profile: 'weatherlog_profile_v1',
+  calendar: 'weatherlog_calendar_v1'
 };
+
+const DEFAULT_CALENDAR = [
+  { id: 'cal-1', title: 'Spring Storm Season Prep Check', date: '2027-01-15', type: 'seasonal', notes: 'Test NOAA weather radio and replace flashlight batteries.' },
+  { id: 'cal-2', title: 'Heavy Rain & Runoff Risk Window', date: '2027-01-22', type: 'risk', notes: 'Monitor creek levels and clear street drains.' },
+  { id: 'cal-3', title: 'Refresh Emergency Water Supply', date: '2027-02-01', type: 'prep', notes: 'Rotate stored drinking water containers.' }
+];
 
 const DEFAULT_PROFILE = {
   location: 'Downtown District',
@@ -83,7 +90,8 @@ const VIEW_META = {
   journal: { title: 'Alert Journal', subtitle: 'Chronological log of weather alerts and field notes' },
   preparedness: { title: 'Preparedness', subtitle: 'Interactive household safety checklist' },
   'safety-plan': { title: 'Safety Plan', subtitle: 'Emergency contacts & quick-reference protocols' },
-  profile: { title: 'Weather Profile', subtitle: 'Location, units, household & alert preferences' }
+  profile: { title: 'Weather Profile', subtitle: 'Location, units, household & alert preferences' },
+  calendar: { title: 'Risk Calendar', subtitle: 'Upcoming weather risks, prep tasks & seasonal safety dates' }
 };
 
 function loadState(key, fallback) {
@@ -102,6 +110,7 @@ function saveState(key, value) {
 let entries = loadState(STORAGE_KEYS.entries, DEFAULT_ENTRIES);
 let checklist = loadState(STORAGE_KEYS.checklist, DEFAULT_CHECKLIST);
 let profile = loadState(STORAGE_KEYS.profile, DEFAULT_PROFILE);
+let calendarEvents = loadState(STORAGE_KEYS.calendar, DEFAULT_CALENDAR);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -308,12 +317,41 @@ function renderProfile() {
   document.getElementById('pref-advisory').checked = !!profile.notifications.advisory;
 }
 
+function renderCalendar() {
+  const listEl = document.getElementById('calendar-list');
+  const sorted = [...calendarEvents].sort((a, b) => a.date.localeCompare(b.date));
+  const typeMeta = {
+    risk: { label: 'Weather Risk', cls: 'warning' },
+    prep: { label: 'Prep Activity', cls: 'advisory' },
+    seasonal: { label: 'Seasonal Date', cls: 'watch' }
+  };
+  listEl.innerHTML = sorted.length
+    ? sorted.map((ev) => {
+        const meta = typeMeta[ev.type] || typeMeta.prep;
+        return `
+          <article class="entry-card ${meta.cls}">
+            <div class="entry-top">
+              <span class="entry-title">${escapeHtml(ev.title)}</span>
+              <span class="sev-badge ${meta.cls}">${meta.label}</span>
+            </div>
+            <div class="entry-meta"><span>${escapeHtml(ev.date)}</span></div>
+            ${ev.notes ? `<p class="entry-notes">${escapeHtml(ev.notes)}</p>` : ''}
+            <div class="entry-actions">
+              <button class="mini-btn danger" data-delete-cal="${ev.id}">Remove</button>
+            </div>
+          </article>
+        `;
+      }).join('')
+    : '<p class="empty-state">No upcoming calendar events yet.</p>';
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
   renderPreparedness();
   renderContacts();
   renderProfile();
+  renderCalendar();
 }
 
 function openModal() {
@@ -429,6 +467,29 @@ document.getElementById('profile-form').addEventListener('submit', (e) => {
   const badge = document.getElementById('profile-saved-badge');
   badge.style.display = 'inline-block';
   setTimeout(() => { badge.style.display = 'none'; }, 2500);
+});
+
+document.getElementById('calendar-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  calendarEvents.push({
+    id: `cal-${Date.now()}`,
+    title: document.getElementById('cal-title').value.trim(),
+    date: document.getElementById('cal-date').value,
+    type: document.getElementById('cal-type').value,
+    notes: document.getElementById('cal-notes').value.trim()
+  });
+  saveState(STORAGE_KEYS.calendar, calendarEvents);
+  e.target.reset();
+  renderCalendar();
+});
+
+document.body.addEventListener('click', (e) => {
+  const delCal = e.target.closest('[data-delete-cal]');
+  if (delCal) {
+    calendarEvents = calendarEvents.filter((ev) => ev.id !== delCal.dataset.deleteCal);
+    saveState(STORAGE_KEYS.calendar, calendarEvents);
+    renderCalendar();
+  }
 });
 
 renderAll();

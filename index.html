@@ -49,6 +49,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           <span>Weather Profile</span>
         </button>
+        <button class="nav-item" data-view="calendar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Risk Calendar</span>
+        </button>
       </nav>
 
       <div class="sidebar-footer">
@@ -272,6 +276,49 @@
                 <button type="submit" class="btn btn-primary">Save Profile</button>
               </div>
             </form>
+          </div>
+        </section>
+        <!-- View: Weather Risk Calendar -->
+        <section class="view" id="view-calendar">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Add Calendar Event</h2>
+              </div>
+              <form id="calendar-form" class="form">
+                <div class="form-row">
+                  <label for="cal-title">Event Title</label>
+                  <input type="text" id="cal-title" class="input" required placeholder="e.g., Inspect roof drainage &amp; gutters" />
+                </div>
+                <div class="form-grid">
+                  <div class="form-row">
+                    <label for="cal-date">Date</label>
+                    <input type="date" id="cal-date" class="input" required />
+                  </div>
+                  <div class="form-row">
+                    <label for="cal-type">Category</label>
+                    <select id="cal-type" class="select">
+                      <option value="risk">Weather Risk</option>
+                      <option value="prep" selected>Preparedness Activity</option>
+                      <option value="seasonal">Seasonal Safety Date</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <label for="cal-notes">Notes</label>
+                  <textarea id="cal-notes" class="textarea" rows="2" placeholder="Optional details or reminder notes..."></textarea>
+                </div>
+                <div class="modal-actions">
+                  <button type="submit" class="btn btn-primary">Add to Calendar</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Upcoming Risks &amp; Safety Dates</h2>
+              </div>
+              <div id="calendar-list" class="entry-list compact"></div>
+            </div>
           </div>
         </section>
       </main>
