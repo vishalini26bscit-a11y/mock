@@ -244,6 +244,19 @@
             </div>
             <div class="readiness-circle" id="prep-percent">0%</div>
           </div>
+
+          <div class="panel" style="margin-bottom:18px;padding:14px 18px;">
+            <form id="prep-add-form" class="toolbar" style="margin-bottom:0;">
+              <input type="text" id="prep-item-label" class="input" required placeholder="Add supply (e.g., Extra insulin, AA batteries, Passport copies)..." />
+              <select id="prep-item-cat" class="select">
+                <option value="Emergency Kit">Emergency Kit</option>
+                <option value="Home & Shelter">Home &amp; Shelter</option>
+                <option value="Communications">Communications</option>
+                <option value="Evacuation">Evacuation</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Add Item</button>
+            </form>
+          </div>
           <div id="checklist-categories" class="checklist-grid"></div>
 
           <div class="panel" style="margin-top:18px;">

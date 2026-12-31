@@ -816,6 +816,18 @@ document.getElementById('save-plan-btn').addEventListener('click', () => {
   setTimeout(() => { badge.style.display = 'none'; }, 2500);
 });
 
+document.getElementById('prep-add-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const label = document.getElementById('prep-item-label').value.trim();
+  const category = document.getElementById('prep-item-cat').value;
+  if (!label) return;
+  checklist.push({ id: `c-${Date.now()}`, category, label, done: false });
+  saveState(STORAGE_KEYS.checklist, checklist);
+  e.target.reset();
+  renderDashboard();
+  renderPreparedness();
+});
+
 renderAll();
     switchView('journal');
   };
@@ -1000,6 +1012,18 @@ document.getElementById('save-plan-btn').addEventListener('click', () => {
   setTimeout(() => { badge.style.display = 'none'; }, 2500);
 });
 
+document.getElementById('prep-add-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const label = document.getElementById('prep-item-label').value.trim();
+  const category = document.getElementById('prep-item-cat').value;
+  if (!label) return;
+  checklist.push({ id: `c-${Date.now()}`, category, label, done: false });
+  saveState(STORAGE_KEYS.checklist, checklist);
+  e.target.reset();
+  renderDashboard();
+  renderPreparedness();
+});
+
 renderAll();
     }
   }
@@ -1150,6 +1174,18 @@ document.getElementById('save-plan-btn').addEventListener('click', () => {
   const badge = document.getElementById('plan-saved-badge');
   badge.style.display = 'inline-block';
   setTimeout(() => { badge.style.display = 'none'; }, 2500);
+});
+
+document.getElementById('prep-add-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const label = document.getElementById('prep-item-label').value.trim();
+  const category = document.getElementById('prep-item-cat').value;
+  if (!label) return;
+  checklist.push({ id: `c-${Date.now()}`, category, label, done: false });
+  saveState(STORAGE_KEYS.checklist, checklist);
+  e.target.reset();
+  renderDashboard();
+  renderPreparedness();
 });
 
 renderAll();
@@ -1372,6 +1408,18 @@ document.getElementById('save-plan-btn').addEventListener('click', () => {
   const badge = document.getElementById('plan-saved-badge');
   badge.style.display = 'inline-block';
   setTimeout(() => { badge.style.display = 'none'; }, 2500);
+});
+
+document.getElementById('prep-add-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const label = document.getElementById('prep-item-label').value.trim();
+  const category = document.getElementById('prep-item-cat').value;
+  if (!label) return;
+  checklist.push({ id: `c-${Date.now()}`, category, label, done: false });
+  saveState(STORAGE_KEYS.checklist, checklist);
+  e.target.reset();
+  renderDashboard();
+  renderPreparedness();
 });
 
 renderAll();
