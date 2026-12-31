@@ -591,8 +591,12 @@
           <input type="text" id="entry-location" class="input" required placeholder="e.g., Downtown District" />
         </div>
         <div class="form-row">
-          <label for="entry-notes">Observations &amp; Actions Taken</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <label for="entry-notes">Observations &amp; Actions Taken</label>
+            <button type="button" class="mini-btn" id="btn-voice-note">Record Voice Note</button>
+          </div>
           <textarea id="entry-notes" class="textarea" rows="3" placeholder="Record conditions, wind/rain intensity, shelter actions, and safety checks..."></textarea>
+          <small id="voice-status" style="font-size:11px;color:var(--text-muted);display:none;"></small>
         </div>
         <div class="form-row">
           <label for="entry-photo">Photograph (optional)</label>

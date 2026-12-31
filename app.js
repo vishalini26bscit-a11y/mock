@@ -800,6 +800,47 @@ document.body.addEventListener('click', (e) => {
   }
 });
 
+// Voice-to-Journal (Web Speech API)
+const voiceBtn = document.getElementById('btn-voice-note');
+const voiceStatus = document.getElementById('voice-status');
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isRecording = false;
+
+if (voiceBtn) {
+  voiceBtn.addEventListener('click', () => {
+    if (!SpeechRec) {
+      voiceStatus.style.display = 'block';
+      voiceStatus.textContent = 'Voice dictation is not supported in this browser. Please type your observation.';
+      return;
+    }
+    if (!recognition) {
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        const notesEl = document.getElementById('entry-notes');
+        notesEl.value = notesEl.value ? `${notesEl.value} ${transcript}` : transcript;
+      };
+      recognition.onend = () => {
+        isRecording = false;
+        voiceBtn.textContent = 'Record Voice Note';
+        voiceStatus.textContent = 'Voice note added to observations.';
+      };
+    }
+    if (isRecording) {
+      recognition.stop();
+    } else {
+      isRecording = true;
+      voiceBtn.textContent = 'Stop Recording';
+      voiceStatus.style.display = 'block';
+      voiceStatus.textContent = 'Listening... speak your weather observation.';
+      recognition.start();
+    }
+  });
+}
+
 renderAll();
     }
   }
@@ -872,6 +913,47 @@ document.body.addEventListener('click', (e) => {
     renderCommunity();
   }
 });
+
+// Voice-to-Journal (Web Speech API)
+const voiceBtn = document.getElementById('btn-voice-note');
+const voiceStatus = document.getElementById('voice-status');
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isRecording = false;
+
+if (voiceBtn) {
+  voiceBtn.addEventListener('click', () => {
+    if (!SpeechRec) {
+      voiceStatus.style.display = 'block';
+      voiceStatus.textContent = 'Voice dictation is not supported in this browser. Please type your observation.';
+      return;
+    }
+    if (!recognition) {
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        const notesEl = document.getElementById('entry-notes');
+        notesEl.value = notesEl.value ? `${notesEl.value} ${transcript}` : transcript;
+      };
+      recognition.onend = () => {
+        isRecording = false;
+        voiceBtn.textContent = 'Record Voice Note';
+        voiceStatus.textContent = 'Voice note added to observations.';
+      };
+    }
+    if (isRecording) {
+      recognition.stop();
+    } else {
+      isRecording = true;
+      voiceBtn.textContent = 'Stop Recording';
+      voiceStatus.style.display = 'block';
+      voiceStatus.textContent = 'Listening... speak your weather observation.';
+      recognition.start();
+    }
+  });
+}
 
 renderAll();
   }
@@ -1015,5 +1097,46 @@ document.body.addEventListener('click', (e) => {
     renderCommunity();
   }
 });
+
+// Voice-to-Journal (Web Speech API)
+const voiceBtn = document.getElementById('btn-voice-note');
+const voiceStatus = document.getElementById('voice-status');
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isRecording = false;
+
+if (voiceBtn) {
+  voiceBtn.addEventListener('click', () => {
+    if (!SpeechRec) {
+      voiceStatus.style.display = 'block';
+      voiceStatus.textContent = 'Voice dictation is not supported in this browser. Please type your observation.';
+      return;
+    }
+    if (!recognition) {
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.onresult = (ev) => {
+        const transcript = ev.results[0][0].transcript;
+        const notesEl = document.getElementById('entry-notes');
+        notesEl.value = notesEl.value ? `${notesEl.value} ${transcript}` : transcript;
+      };
+      recognition.onend = () => {
+        isRecording = false;
+        voiceBtn.textContent = 'Record Voice Note';
+        voiceStatus.textContent = 'Voice note added to observations.';
+      };
+    }
+    if (isRecording) {
+      recognition.stop();
+    } else {
+      isRecording = true;
+      voiceBtn.textContent = 'Stop Recording';
+      voiceStatus.style.display = 'block';
+      voiceStatus.textContent = 'Listening... speak your weather observation.';
+      recognition.start();
+    }
+  });
+}
 
 renderAll();
