@@ -275,8 +275,24 @@
           <div class="two-col" data-widget="journal-prep">
             <div class="panel">
               <div class="panel-header">
-                <h2>Emergency Contacts</h2>
+                <h2>Emergency Contact Vault</h2>
+                <span class="status-tag resolved">Local Vault</span>
               </div>
+              <form id="contact-form" class="form" style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+                <div class="form-grid">
+                  <input type="text" id="ct-name" class="input" required placeholder="Name / Agency" />
+                  <input type="text" id="ct-phone" class="input" required placeholder="Phone number" />
+                </div>
+                <div class="form-grid">
+                  <select id="ct-role" class="select">
+                    <option value="Family Member">Family Member</option>
+                    <option value="Local Authority">Local Authority</option>
+                    <option value="Essential Service">Essential Service</option>
+                    <option value="Emergency Services">Emergency Services</option>
+                  </select>
+                  <button type="submit" class="btn btn-primary">Add Contact</button>
+                </div>
+              </form>
               <div class="contact-list" id="contact-list"></div>
             </div>
             <div class="panel">

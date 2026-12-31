@@ -9,7 +9,8 @@ const STORAGE_KEYS = {
   hazards: 'weatherlog_hazards_v1',
   community: 'weatherlog_community_v1',
   locker: 'weatherlog_locker_v1',
-  actionPlans: 'weatherlog_action_plans_v1'
+  actionPlans: 'weatherlog_action_plans_v1',
+  contacts: 'weatherlog_contacts_v1'
 };
 
 const DEFAULT_ACTION_PLANS = {
@@ -227,6 +228,7 @@ let hazards = loadState(STORAGE_KEYS.hazards, DEFAULT_HAZARDS);
 let communityReports = loadState(STORAGE_KEYS.community, DEFAULT_COMMUNITY);
 let lockerItems = loadState(STORAGE_KEYS.locker, DEFAULT_LOCKER);
 let actionPlans = loadState(STORAGE_KEYS.actionPlans, DEFAULT_ACTION_PLANS);
+let contacts = loadState(STORAGE_KEYS.contacts, EMERGENCY_CONTACTS.map((c, i) => ({ id: `ct-${i}`, ...c })));
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -412,15 +414,20 @@ function renderPreparedness() {
 }
 
 function renderContacts() {
-  document.getElementById('contact-list').innerHTML = EMERGENCY_CONTACTS.map((c) => `
-    <div class="contact-item">
-      <div>
-        <div class="contact-name">${escapeHtml(c.name)}</div>
-        <div class="contact-role">${escapeHtml(c.role)}</div>
+  document.getElementById('contact-list').innerHTML = contacts.length
+    ? contacts.map((c) => `
+      <div class="contact-item">
+        <div>
+          <div class="contact-name">${escapeHtml(c.name)}</div>
+          <div class="contact-role">${escapeHtml(c.role)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="contact-phone">${escapeHtml(c.phone)}</span>
+          <button type="button" class="mini-btn danger" data-delete-ct="${c.id}">Remove</button>
+        </div>
       </div>
-      <span class="contact-phone">${escapeHtml(c.phone)}</span>
-    </div>
-  `).join('');
+    `).join('')
+    : '<p class="empty-state">No emergency contacts saved yet.</p>';
 }
 
 function renderProfile() {
@@ -825,7 +832,26 @@ document.getElementById('prep-add-form').addEventListener('submit', (e) => {
   saveState(STORAGE_KEYS.checklist, checklist);
   e.target.reset();
   renderDashboard();
-  renderPreparedness();
+document.getElementById('contact-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  contacts.unshift({
+    id: `ct-${Date.now()}`,
+    name: document.getElementById('ct-name').value.trim(),
+    phone: document.getElementById('ct-phone').value.trim(),
+    role: document.getElementById('ct-role').value
+  });
+  saveState(STORAGE_KEYS.contacts, contacts);
+  e.target.reset();
+  renderContacts();
+});
+
+document.body.addEventListener('click', (e) => {
+  const delCt = e.target.closest('[data-delete-ct]');
+  if (delCt) {
+    contacts = contacts.filter((c) => c.id !== delCt.dataset.deleteCt);
+    saveState(STORAGE_KEYS.contacts, contacts);
+    renderContacts();
+  }
 });
 
 renderAll();
@@ -1021,7 +1047,26 @@ document.getElementById('prep-add-form').addEventListener('submit', (e) => {
   saveState(STORAGE_KEYS.checklist, checklist);
   e.target.reset();
   renderDashboard();
-  renderPreparedness();
+document.getElementById('contact-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  contacts.unshift({
+    id: `ct-${Date.now()}`,
+    name: document.getElementById('ct-name').value.trim(),
+    phone: document.getElementById('ct-phone').value.trim(),
+    role: document.getElementById('ct-role').value
+  });
+  saveState(STORAGE_KEYS.contacts, contacts);
+  e.target.reset();
+  renderContacts();
+});
+
+document.body.addEventListener('click', (e) => {
+  const delCt = e.target.closest('[data-delete-ct]');
+  if (delCt) {
+    contacts = contacts.filter((c) => c.id !== delCt.dataset.deleteCt);
+    saveState(STORAGE_KEYS.contacts, contacts);
+    renderContacts();
+  }
 });
 
 renderAll();
@@ -1185,7 +1230,26 @@ document.getElementById('prep-add-form').addEventListener('submit', (e) => {
   saveState(STORAGE_KEYS.checklist, checklist);
   e.target.reset();
   renderDashboard();
-  renderPreparedness();
+document.getElementById('contact-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  contacts.unshift({
+    id: `ct-${Date.now()}`,
+    name: document.getElementById('ct-name').value.trim(),
+    phone: document.getElementById('ct-phone').value.trim(),
+    role: document.getElementById('ct-role').value
+  });
+  saveState(STORAGE_KEYS.contacts, contacts);
+  e.target.reset();
+  renderContacts();
+});
+
+document.body.addEventListener('click', (e) => {
+  const delCt = e.target.closest('[data-delete-ct]');
+  if (delCt) {
+    contacts = contacts.filter((c) => c.id !== delCt.dataset.deleteCt);
+    saveState(STORAGE_KEYS.contacts, contacts);
+    renderContacts();
+  }
 });
 
 renderAll();
@@ -1419,7 +1483,26 @@ document.getElementById('prep-add-form').addEventListener('submit', (e) => {
   saveState(STORAGE_KEYS.checklist, checklist);
   e.target.reset();
   renderDashboard();
-  renderPreparedness();
+document.getElementById('contact-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  contacts.unshift({
+    id: `ct-${Date.now()}`,
+    name: document.getElementById('ct-name').value.trim(),
+    phone: document.getElementById('ct-phone').value.trim(),
+    role: document.getElementById('ct-role').value
+  });
+  saveState(STORAGE_KEYS.contacts, contacts);
+  e.target.reset();
+  renderContacts();
+});
+
+document.body.addEventListener('click', (e) => {
+  const delCt = e.target.closest('[data-delete-ct]');
+  if (delCt) {
+    contacts = contacts.filter((c) => c.id !== delCt.dataset.deleteCt);
+    saveState(STORAGE_KEYS.contacts, contacts);
+    renderContacts();
+  }
 });
 
 renderAll();
