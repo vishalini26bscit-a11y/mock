@@ -1,0 +1,355 @@
+const STORAGE_KEYS = {
+  entries: 'weatherlog_entries_v1',
+  checklist: 'weatherlog_checklist_v1'
+};
+
+const DEFAULT_ENTRIES = [
+  {
+    id: 'wl-1',
+    title: 'Severe Thunderstorm Warning',
+    severity: 'warning',
+    status: 'active',
+    location: 'Northside & Downtown',
+    notes: 'Gusts up to 60 mph reported. Patio furniture secured and backup power banks charged.',
+    timestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString()
+  },
+  {
+    id: 'wl-2',
+    title: 'Flash Flood Watch',
+    severity: 'watch',
+    status: 'monitoring',
+    location: 'River Valley Corridor',
+    notes: 'Heavy rainfall expected overnight. Drainage grates cleared near garage entrance.',
+    timestamp: new Date(Date.now() - 1000 * 60 * 240).toISOString()
+  },
+  {
+    id: 'wl-3',
+    title: 'High Wind Advisory',
+    severity: 'advisory',
+    status: 'resolved',
+    location: 'East Ridge',
+    notes: 'Sustained winds subsided below 25 mph. No roof or fence damage observed.',
+    timestamp: new Date(Date.now() - 1000 * 60 * 1440).toISOString()
+  }
+];
+
+const DEFAULT_CHECKLIST = [
+  { id: 'c1', category: 'Emergency Kit', label: '3-day drinking water supply (1 gal/person/day)', done: true },
+  { id: 'c2', category: 'Emergency Kit', label: 'Flashlights, headlamps & spare batteries', done: true },
+  { id: 'c3', category: 'Emergency Kit', label: 'First aid kit & essential medications', done: true },
+  { id: 'c4', category: 'Emergency Kit', label: 'Non-perishable food & manual can opener', done: false },
+  { id: 'c5', category: 'Home & Shelter', label: 'NOAA weather radio tested', done: true },
+  { id: 'c6', category: 'Home & Shelter', label: 'Safe interior shelter room designated', done: true },
+  { id: 'c7', category: 'Home & Shelter', label: 'Shut-off valve locations labeled', done: false },
+  { id: 'c8', category: 'Communications', label: 'Family emergency contacts printed', done: false },
+  { id: 'c9', category: 'Communications', label: 'Portable phone power banks charged', done: true },
+  { id: 'c10', category: 'Evacuation', label: 'Vehicle fuel tank at least half full', done: false },
+  { id: 'c11', category: 'Evacuation', label: 'Important documents in waterproof pouch', done: false },
+  { id: 'c12', category: 'Evacuation', label: 'Regional evacuation routes reviewed', done: false }
+];
+
+const EMERGENCY_CONTACTS = [
+  { name: 'Emergency Services', role: 'Life-threatening emergencies', phone: '911' },
+  { name: 'Local Emergency Management', role: 'Shelter & evacuation updates', phone: '(555) 014-2200' },
+  { name: 'Power Utility Outage Line', role: 'Downed lines & outages', phone: '(555) 019-8840' },
+  { name: 'Family Rally Contact', role: 'Out-of-area check-in', phone: '(555) 012-3498' }
+];
+
+const VIEW_META = {
+  dashboard: { title: 'Dashboard', subtitle: 'Severe-weather overview & readiness status' },
+  journal: { title: 'Alert Journal', subtitle: 'Chronological log of weather alerts and field notes' },
+  preparedness: { title: 'Preparedness', subtitle: 'Interactive household safety checklist' },
+  'safety-plan': { title: 'Safety Plan', subtitle: 'Emergency contacts & quick-reference protocols' }
+};
+
+function loadState(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveState(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+let entries = loadState(STORAGE_KEYS.entries, DEFAULT_ENTRIES);
+let checklist = loadState(STORAGE_KEYS.checklist, DEFAULT_CHECKLIST);
+
+function formatTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+function getReadiness() {
+  const done = checklist.filter((i) => i.done).length;
+  const total = checklist.length || 1;
+  return { done, total, pct: Math.round((done / total) * 100) };
+}
+
+function switchView(viewName) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.getElementById(`view-${viewName}`).classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.view === viewName);
+  });
+
+  const meta = VIEW_META[viewName];
+  document.getElementById('page-title').textContent = meta.title;
+  document.getElementById('page-subtitle').textContent = meta.subtitle;
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function renderEntryCard(entry, compact = false) {
+  return `
+    <article class="entry-card ${entry.severity}">
+      <div class="entry-top">
+        <span class="entry-title">${escapeHtml(entry.title)}</span>
+        <div>
+          <span class="sev-badge ${entry.severity}">${entry.severity}</span>
+          <span class="status-tag ${entry.status}">${entry.status}</span>
+        </div>
+      </div>
+      <div class="entry-meta">
+        <span>${escapeHtml(entry.location)}</span>
+        <span>${formatTime(entry.timestamp)}</span>
+      </div>
+      ${entry.notes ? `<p class="entry-notes">${escapeHtml(entry.notes)}</p>` : ''}
+      ${compact ? '' : `
+        <div class="entry-actions">
+          <button class="mini-btn" data-toggle-status="${entry.id}">
+            ${entry.status === 'resolved' ? 'Reopen' : 'Mark Resolved'}
+          </button>
+          <button class="mini-btn danger" data-delete-entry="${entry.id}">Delete</button>
+        </div>
+      `}
+    </article>
+  `;
+}
+
+function renderDashboard() {
+  const activeCount = entries.filter((e) => e.status === 'active').length;
+  const resolvedCount = entries.filter((e) => e.status === 'resolved').length;
+  const hasEmergency = entries.some((e) => e.status === 'active' && e.severity === 'emergency');
+  const hasWarning = entries.some((e) => e.status === 'active' && (e.severity === 'warning' || e.severity === 'watch'));
+  const readiness = getReadiness();
+
+  document.getElementById('stat-active').textContent = activeCount;
+  document.getElementById('stat-total').textContent = entries.length;
+  document.getElementById('stat-resolved').textContent = resolvedCount;
+  document.getElementById('stat-readiness').textContent = `${readiness.pct}%`;
+  document.getElementById('stat-readiness-bar').style.width = `${readiness.pct}%`;
+  document.getElementById('nav-alert-count').textContent = activeCount;
+
+  const banner = document.getElementById('active-banner');
+  const bannerTitle = document.getElementById('banner-title');
+  const bannerDesc = document.getElementById('banner-desc');
+  banner.classList.remove('has-warning', 'has-emergency');
+
+  if (hasEmergency) {
+    banner.classList.add('has-emergency');
+    bannerTitle.textContent = 'Active Emergency Alert';
+    bannerDesc.textContent = 'Take immediate shelter and follow official emergency management instructions.';
+  } else if (hasWarning) {
+    banner.classList.add('has-warning');
+    bannerTitle.textContent = `${activeCount} Active Severe-Weather Alert${activeCount === 1 ? '' : 's'}`;
+    bannerDesc.textContent = 'Monitor conditions closely and verify your emergency kit is accessible.';
+  } else {
+    bannerTitle.textContent = 'No Active Emergencies';
+    bannerDesc.textContent = 'All monitored severe-weather alerts are currently resolved or under routine watch.';
+  }
+
+  const recentEl = document.getElementById('recent-entries');
+  recentEl.innerHTML = entries.length
+    ? entries.slice(0, 3).map((e) => renderEntryCard(e, true)).join('')
+    : '<p class="empty-state">No weather alerts logged yet.</p>';
+
+  const quickEl = document.getElementById('dashboard-checklist');
+  quickEl.innerHTML = checklist.slice(0, 5).map((item) => `
+    <label class="quick-item ${item.done ? 'done' : ''}">
+      <input type="checkbox" data-check-id="${item.id}" ${item.done ? 'checked' : ''} />
+      <span>${escapeHtml(item.label)}</span>
+    </label>
+  `).join('');
+}
+
+function renderJournal() {
+  const query = document.getElementById('search-input').value.trim().toLowerCase();
+  const severity = document.getElementById('filter-severity').value;
+  const status = document.getElementById('filter-status').value;
+
+  const filtered = entries.filter((e) => {
+    const matchesQuery = !query ||
+      e.title.toLowerCase().includes(query) ||
+      e.location.toLowerCase().includes(query) ||
+      e.notes.toLowerCase().includes(query);
+    const matchesSeverity = severity === 'all' || e.severity === severity;
+    const matchesStatus = status === 'all' || e.status === status;
+    return matchesQuery && matchesSeverity && matchesStatus;
+  });
+
+  const listEl = document.getElementById('journal-list');
+  listEl.innerHTML = filtered.length
+    ? filtered.map((e) => renderEntryCard(e, false)).join('')
+    : '<p class="empty-state">No matching journal entries found.</p>';
+}
+
+function renderPreparedness() {
+  const readiness = getReadiness();
+  document.getElementById('prep-percent').textContent = `${readiness.pct}%`;
+  document.getElementById('prep-summary-text').textContent =
+    `${readiness.done} of ${readiness.total} preparedness items completed.`;
+
+  const categories = [...new Set(checklist.map((i) => i.category))];
+  const grid = document.getElementById('checklist-categories');
+  grid.innerHTML = categories.map((cat) => {
+    const items = checklist.filter((i) => i.category === cat);
+    return `
+      <div class="panel">
+        <div class="panel-header"><h2>${escapeHtml(cat)}</h2></div>
+        <div>
+          ${items.map((item) => `
+            <label class="check-item ${item.done ? 'done' : ''}">
+              <input type="checkbox" data-check-id="${item.id}" ${item.done ? 'checked' : ''} />
+              <span>${escapeHtml(item.label)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderContacts() {
+  document.getElementById('contact-list').innerHTML = EMERGENCY_CONTACTS.map((c) => `
+    <div class="contact-item">
+      <div>
+        <div class="contact-name">${escapeHtml(c.name)}</div>
+        <div class="contact-role">${escapeHtml(c.role)}</div>
+      </div>
+      <span class="contact-phone">${escapeHtml(c.phone)}</span>
+    </div>
+  `).join('');
+}
+
+function renderAll() {
+  renderDashboard();
+  renderJournal();
+  renderPreparedness();
+  renderContacts();
+}
+
+function openModal() {
+  const modal = document.getElementById('entry-modal');
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+  document.getElementById('entry-title').focus();
+}
+
+function closeModal() {
+  const modal = document.getElementById('entry-modal');
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+  document.getElementById('entry-form').reset();
+}
+
+// Event Listeners
+document.getElementById('current-date').textContent = new Date().toLocaleDateString(undefined, {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric'
+});
+
+document.querySelectorAll('.nav-item').forEach((btn) => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+
+document.querySelectorAll('[data-jump]').forEach((btn) => {
+  btn.addEventListener('click', () => switchView(btn.dataset.jump));
+});
+
+document.getElementById('menu-toggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+document.getElementById('btn-new-entry').addEventListener('click', openModal);
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+
+document.getElementById('entry-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'entry-modal') closeModal();
+});
+
+document.getElementById('entry-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const newEntry = {
+    id: `wl-${Date.now()}`,
+    title: document.getElementById('entry-title').value.trim(),
+    severity: document.getElementById('entry-severity').value,
+    status: document.getElementById('entry-status').value,
+    location: document.getElementById('entry-location').value.trim(),
+    notes: document.getElementById('entry-notes').value.trim(),
+    timestamp: new Date().toISOString()
+  };
+  entries.unshift(newEntry);
+  saveState(STORAGE_KEYS.entries, entries);
+  closeModal();
+  renderAll();
+  switchView('journal');
+});
+
+document.getElementById('search-input').addEventListener('input', renderJournal);
+document.getElementById('filter-severity').addEventListener('change', renderJournal);
+document.getElementById('filter-status').addEventListener('change', renderJournal);
+
+document.body.addEventListener('change', (e) => {
+  if (e.target.matches('[data-check-id]')) {
+    const id = e.target.dataset.checkId;
+    const item = checklist.find((i) => i.id === id);
+    if (item) {
+      item.done = e.target.checked;
+      saveState(STORAGE_KEYS.checklist, checklist);
+      renderDashboard();
+      renderPreparedness();
+    }
+  }
+});
+
+document.body.addEventListener('click', (e) => {
+  const toggleBtn = e.target.closest('[data-toggle-status]');
+  if (toggleBtn) {
+    const entry = entries.find((item) => item.id === toggleBtn.dataset.toggleStatus);
+    if (entry) {
+      entry.status = entry.status === 'resolved' ? 'active' : 'resolved';
+      saveState(STORAGE_KEYS.entries, entries);
+      renderAll();
+    }
+  }
+  const delBtn = e.target.closest('[data-delete-entry]');
+  if (delBtn) {
+    entries = entries.filter((item) => item.id !== delBtn.dataset.deleteEntry);
+    saveState(STORAGE_KEYS.entries, entries);
+    renderAll();
+  }
+});
+
+renderAll();

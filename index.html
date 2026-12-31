@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeatherLog — Severe-Weather Preparedness &amp; Alert Journal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v4"/>
+            <path d="M12 16h.01"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">WeatherLog</span>
+          <span class="brand-sub">Safety &amp; Alert Journal</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-item active" data-view="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="journal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Alert Journal</span>
+          <span class="nav-badge" id="nav-alert-count">0</span>
+        </button>
+        <button class="nav-item" data-view="preparedness">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Preparedness</span>
+        </button>
+        <button class="nav-item" data-view="safety-plan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Safety Plan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="sidebar-status">
+          <span class="status-dot"></span>
+          <span id="sidebar-status-text">Monitoring Active</span>
+        </div>
+        <p class="sidebar-meta">Offline-ready journal &middot; Saved locally</p>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 class="page-title" id="page-title">Dashboard</h1>
+            <p class="page-subtitle" id="page-subtitle">Severe-weather overview &amp; readiness status</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="date-chip" id="current-date"></span>
+          <button class="btn btn-primary" id="btn-new-entry">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Log Alert</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- View: Dashboard -->
+        <section class="view active" id="view-dashboard">
+          <div class="alert-banner" id="active-banner">
+            <div class="alert-banner-icon" aria-hidden="true">!</div>
+            <div class="alert-banner-body">
+              <strong id="banner-title">No Active Emergencies</strong>
+              <p id="banner-desc">All monitored severe-weather alerts are currently resolved or under routine watch.</p>
+            </div>
+            <button class="btn btn-ghost" data-jump="journal">View Journal</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Active Alerts</span>
+              <div class="stat-value" id="stat-active">0</div>
+              <span class="stat-foot">Emergency / Warning / Watch</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Journal Entries</span>
+              <div class="stat-value" id="stat-total">0</div>
+              <span class="stat-foot">Total logged events</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Readiness Score</span>
+              <div class="stat-value" id="stat-readiness">0%</div>
+              <div class="progress-bar"><div class="progress-fill" id="stat-readiness-bar"></div></div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Resolved Safely</span>
+              <div class="stat-value" id="stat-resolved">0</div>
+              <span class="stat-foot">Closed weather events</span>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Recent Alert Journal</h2>
+                <button class="link-btn" data-jump="journal">View all</button>
+              </div>
+              <div id="recent-entries" class="entry-list compact"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Quick Preparedness</h2>
+                <button class="link-btn" data-jump="preparedness">Open checklist</button>
+              </div>
+              <div id="dashboard-checklist" class="quick-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Alert Journal -->
+        <section class="view" id="view-journal">
+          <div class="toolbar">
+            <input type="search" id="search-input" class="input" placeholder="Search alerts by title, location, or notes..." />
+            <select id="filter-severity" class="select">
+              <option value="all">All Severities</option>
+              <option value="emergency">Emergency</option>
+              <option value="warning">Warning</option>
+              <option value="watch">Watch</option>
+              <option value="advisory">Advisory</option>
+            </select>
+            <select id="filter-status" class="select">
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="monitoring">Monitoring</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <div id="journal-list" class="entry-list"></div>
+        </section>
+
+        <!-- View: Preparedness -->
+        <section class="view" id="view-preparedness">
+          <div class="panel readiness-hero">
+            <div>
+              <h2>Emergency Readiness</h2>
+              <p id="prep-summary-text">Complete the checklist items below to keep your household ready for severe weather.</p>
+            </div>
+            <div class="readiness-circle" id="prep-percent">0%</div>
+          </div>
+          <div id="checklist-categories" class="checklist-grid"></div>
+        </section>
+
+        <!-- View: Safety Plan -->
+        <section class="view" id="view-safety-plan">
+          <div class="two-col">
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Emergency Contacts</h2>
+              </div>
+              <div class="contact-list" id="contact-list"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <h2>Severe-Weather Protocols</h2>
+              </div>
+              <div class="protocol-list">
+                <div class="protocol-item">
+                  <span class="sev-badge emergency">Emergency</span>
+                  <h3>Tornado / Extreme Wind</h3>
+                  <p>Move immediately to a basement or interior windowless room on the lowest floor. Cover head and neck.</p>
+                </div>
+                <div class="protocol-item">
+                  <span class="sev-badge warning">Warning</span>
+                  <h3>Flash Flood</h3>
+                  <p>Seek higher ground immediately. Never drive or walk through flooded roadways.</p>
+                </div>
+                <div class="protocol-item">
+                  <span class="sev-badge watch">Watch</span>
+                  <h3>Severe Thunderstorm</h3>
+                  <p>Secure outdoor items, charge backup batteries, and stay clear of windows until the watch expires.</p>
+                </div>
+                <div class="protocol-item">
+                  <span class="sev-badge advisory">Advisory</span>
+                  <h3>Winter / Heat Advisory</h3>
+                  <p>Limit prolonged exposure, check on vulnerable neighbors, and verify backup power or hydration supplies.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: Log Alert Entry -->
+  <div class="modal-backdrop" id="entry-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title">Log Weather Alert</h2>
+        <button class="icon-btn" id="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="entry-form" class="form">
+        <div class="form-row">
+          <label for="entry-title">Alert Title</label>
+          <input type="text" id="entry-title" class="input" required placeholder="e.g., Severe Thunderstorm Warning" />
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="entry-severity">Severity</label>
+            <select id="entry-severity" class="select">
+              <option value="emergency">Emergency</option>
+              <option value="warning" selected>Warning</option>
+              <option value="watch">Watch</option>
+              <option value="advisory">Advisory</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="entry-status">Status</label>
+            <select id="entry-status" class="select">
+              <option value="active" selected>Active</option>
+              <option value="monitoring">Monitoring</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="entry-location">Location / Zone</label>
+          <input type="text" id="entry-location" class="input" required placeholder="e.g., Downtown District" />
+        </div>
+        <div class="form-row">
+          <label for="entry-notes">Observations &amp; Actions Taken</label>
+          <textarea id="entry-notes" class="textarea" rows="3" placeholder="Record conditions, wind/rain intensity, shelter actions, and safety checks..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
