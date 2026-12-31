@@ -48,6 +48,20 @@ const DEFAULT_CHECKLIST = [
   { id: 'c12', category: 'Evacuation', label: 'Regional evacuation routes reviewed', done: false }
 ];
 
+const WEATHER_RISKS = [
+  { name: 'High Wind / Gusts', level: 'moderate', desc: 'Gusts up to 60 mph possible in exposed zones.' },
+  { name: 'Flash Flooding', level: 'moderate', desc: 'Monitor low-lying roads and drainage channels.' },
+  { name: 'Lightning Activity', level: 'high', desc: 'Remain indoors and avoid open fields until clear.' },
+  { name: 'Extreme Heat', level: 'low', desc: 'Normal seasonal conditions; stay hydrated.' }
+];
+
+const SAFETY_REMINDERS = [
+  { title: 'Charge Backup Power', desc: 'Keep phone power banks and NOAA radio topped up.', urgent: true },
+  { title: 'Secure Outdoor Items', desc: 'Move loose patio furniture and bins before dusk.', urgent: true },
+  { title: 'Review Shelter Room', desc: 'Confirm interior windowless room is clear and stocked.', urgent: false },
+  { title: 'Check Family Contacts', desc: 'Verify out-of-area rally contact number is current.', urgent: false }
+];
+
 const EMERGENCY_CONTACTS = [
   { name: 'Emergency Services', role: 'Life-threatening emergencies', phone: '911' },
   { name: 'Local Emergency Management', role: 'Shelter & evacuation updates', phone: '(555) 014-2200' },
@@ -188,6 +202,28 @@ function renderDashboard() {
       <input type="checkbox" data-check-id="${item.id}" ${item.done ? 'checked' : ''} />
       <span>${escapeHtml(item.label)}</span>
     </label>
+  `).join('');
+
+  const risksEl = document.getElementById('weather-risks');
+  risksEl.innerHTML = WEATHER_RISKS.map((r) => `
+    <div class="risk-card">
+      <div class="risk-card-top">
+        <span class="risk-name">${escapeHtml(r.name)}</span>
+        <span class="risk-level ${r.level}">${r.level}</span>
+      </div>
+      <p class="risk-desc">${escapeHtml(r.desc)}</p>
+    </div>
+  `).join('');
+
+  const remindersEl = document.getElementById('safety-reminders');
+  remindersEl.innerHTML = SAFETY_REMINDERS.map((r) => `
+    <div class="reminder-item">
+      <span class="reminder-dot ${r.urgent ? 'urgent' : ''}" aria-hidden="true"></span>
+      <div>
+        <strong>${escapeHtml(r.title)}</strong>
+        <span>${escapeHtml(r.desc)}</span>
+      </div>
+    </div>
   `).join('');
 }
 

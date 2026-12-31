@@ -638,6 +638,102 @@ body {
 }
 
 /* Safety Plan */
+.risk-panel {
+  margin-bottom: 18px;
+}
+
+.risk-updated {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.risk-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.risk-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--surface-muted);
+}
+
+.risk-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.risk-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.risk-level {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.risk-level.high { background: var(--emergency-bg); color: var(--emergency); }
+.risk-level.moderate { background: var(--warning-bg); color: var(--warning); }
+.risk-level.low { background: var(--safe-bg); color: var(--safe); }
+
+.risk-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.reminders-panel {
+  margin-top: 18px;
+}
+
+.reminder-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.reminder-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  font-size: 13px;
+}
+
+.reminder-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.reminder-dot.urgent {
+  background: var(--warning);
+}
+
+.reminder-item strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.reminder-item span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .contact-item {
   display: flex;
   align-items: center;
