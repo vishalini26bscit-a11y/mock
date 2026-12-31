@@ -7,3 +7,5 @@
 - Added Threat Translator, Severity Interpreter, Myth Buster, Simulator, Quiz, Championship, and Flashcards.
 - Added Incident Timeline, Voice-to-Journal, Before/After Diary, Evidence Locker, Damage Assistant, and Recovery Journal.
 - Added Safety Plan, Contact Vault, Family Coordination, Meeting Points, Printable Comm Card, and Evacuation Assistant.
+
+- Finalized accessibility, print styles, offline detection, and JSON export helper.
