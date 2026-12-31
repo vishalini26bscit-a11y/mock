@@ -1023,3 +1023,8 @@ body {
   .topbar { padding: 14px 16px; }
   .content { padding: 16px; }
 }
+
+@media print {
+  .sidebar, .topbar, .btn, .modal-backdrop { display: none !important; }
+  .content { padding: 0; max-width: 100%; }
+}
