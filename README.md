@@ -27,3 +27,6 @@ Open `index.html` in any modern web browser. No build step required.
 - **Incident Timeline & Voice-to-Journal**: Timestamped alerts with photo attachments and dictation.
 - **Before-and-After Weather Diary**: Side-by-side comparison of conditions.
 - **Evidence Locker, Damage Assistant & Recovery Journal**: Organized records and expense tracking.
+
+## Privacy & Offline Support
+All personal data, checklists, contacts, and journal records are stored locally in the browser using localStorage. No external server is required.
