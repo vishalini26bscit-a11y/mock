@@ -1568,3 +1568,29 @@ document.body.addEventListener('click', (e) => {
     renderFamilyTasks();
   }
 });
+
+// Emergency Meeting Point Planner
+const MP_KEY = 'weatherlog_meeting_points_v1';
+const defaultMP = {
+  primary: 'Front sidewalk mailbox across the street',
+  neighborhood: 'West Park Community Center (high ground)',
+  regional: 'Out-of-area family rally contact residence'
+};
+const mpForm = document.getElementById('meeting-form');
+if (mpForm) {
+  const savedMP = loadState(MP_KEY, defaultMP);
+  document.getElementById('mp-primary').value = savedMP.primary || '';
+  document.getElementById('mp-neighborhood').value = savedMP.neighborhood || '';
+  document.getElementById('mp-regional').value = savedMP.regional || '';
+  mpForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    saveState(MP_KEY, {
+      primary: document.getElementById('mp-primary').value.trim(),
+      neighborhood: document.getElementById('mp-neighborhood').value.trim(),
+      regional: document.getElementById('mp-regional').value.trim()
+    });
+    const badge = document.getElementById('mp-saved-badge');
+    badge.style.display = 'inline-block';
+    setTimeout(() => { badge.style.display = 'none'; }, 2500);
+  });
+}
