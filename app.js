@@ -2069,3 +2069,6 @@ if (aiForm) {
     input.value = '';
   });
 }
+
+// Keyboard shortcut: Escape closes alert modal
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
