@@ -1,0 +1,16 @@
+{
+  "name": "WeatherLog — Severe-Weather Preparedness & Alert Journal",
+  "short_name": "WeatherLog",
+  "description": "Severe-weather preparedness, alert journal, safety plans, and emergency checklists.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/1163/1163661.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
