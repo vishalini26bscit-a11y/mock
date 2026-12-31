@@ -598,6 +598,21 @@
 
           <div class="panel" style="margin-top:18px;">
             <div class="panel-header">
+              <h2>Weather Safety Flashcards</h2>
+              <span class="risk-updated" id="fc-counter">Card 1 / 4</span>
+            </div>
+            <button type="button" id="fc-card" class="risk-card" style="width:100%;text-align:center;padding:28px 20px;cursor:pointer;background:var(--surface);">
+              <strong id="fc-text" style="font-size:15px;"></strong>
+              <p id="fc-hint" class="risk-desc" style="margin-top:6px;">Click card to flip</p>
+            </button>
+            <div class="modal-actions" style="margin-top:10px;justify-content:space-between;">
+              <button type="button" class="btn btn-secondary" id="fc-prev">Previous</button>
+              <button type="button" class="btn btn-primary" id="fc-next">Next Card</button>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:18px;">
+            <div class="panel-header">
               <h2>Identify the Warning Sign</h2>
               <span class="sev-badge warning">Visual Challenge</span>
             </div>

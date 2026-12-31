@@ -1829,3 +1829,37 @@ if (champDiffEl) {
   });
   renderChamp();
 }
+
+// Weather Safety Flashcards
+const FLASHCARDS = [
+  { front: 'Watch vs. Warning', back: 'Watch = conditions are favorable to develop. Warning = hazard is happening now or imminent.' },
+  { front: 'Minimum Emergency Water Supply', back: '1 gallon (≈4 L) of drinking water per person per day for at least 3 days.' },
+  { front: 'Safe Shelter During a Tornado', back: 'Basement or lowest-floor interior windowless room, covering head and neck.' },
+  { front: 'Rule for Flooded Roadways', back: 'Turn around, don’t drown — just 12 inches of rushing water can move a vehicle.' }
+];
+let fcIdx = 0;
+let fcFlipped = false;
+function renderFlashcard() {
+  const txt = document.getElementById('fc-text');
+  const hint = document.getElementById('fc-hint');
+  const cnt = document.getElementById('fc-counter');
+  if (!txt) return;
+  cnt.textContent = `Card ${fcIdx + 1} / ${FLASHCARDS.length}`;
+  txt.textContent = fcFlipped ? FLASHCARDS[fcIdx].back : FLASHCARDS[fcIdx].front;
+  hint.textContent = fcFlipped ? 'Answer — click to see term' : 'Click card to flip';
+}
+const fcCard = document.getElementById('fc-card');
+if (fcCard) {
+  fcCard.addEventListener('click', () => { fcFlipped = !fcFlipped; renderFlashcard(); });
+  document.getElementById('fc-prev').addEventListener('click', () => {
+    fcIdx = (fcIdx - 1 + FLASHCARDS.length) % FLASHCARDS.length;
+    fcFlipped = false;
+    renderFlashcard();
+  });
+  document.getElementById('fc-next').addEventListener('click', () => {
+    fcIdx = (fcIdx + 1) % FLASHCARDS.length;
+    fcFlipped = false;
+    renderFlashcard();
+  });
+  renderFlashcard();
+}
