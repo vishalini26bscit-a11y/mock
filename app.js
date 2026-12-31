@@ -1634,3 +1634,35 @@ document.body.addEventListener('change', (e) => {
   }
 });
 renderEvac();
+
+// Printable Emergency Communications Card
+function renderCommCard() {
+  const el = document.getElementById('comm-card-preview');
+  if (!el) return;
+  const mp = loadState(MP_KEY, defaultMP);
+  const topContacts = contacts.slice(0, 4).map((c) => `<li><strong>${escapeHtml(c.name)}</strong> (${escapeHtml(c.role)}): ${escapeHtml(c.phone)}</li>`).join('');
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+      <div>
+        <strong style="font-size:12px;text-transform:uppercase;color:var(--text-muted);">Household Profile</strong>
+        <p style="font-size:13px;margin-top:4px;">Location: ${escapeHtml(profile.location)}<br/>Household Size: ${escapeHtml(profile.householdSize)}<br/>Medical/Access Note: ${escapeHtml(profile.accessibility)}</p>
+      </div>
+      <div>
+        <strong style="font-size:12px;text-transform:uppercase;color:var(--text-muted);">Meeting Points</strong>
+        <p style="font-size:13px;margin-top:4px;">Primary: ${escapeHtml(mp.primary)}<br/>Backup: ${escapeHtml(mp.neighborhood)}<br/>Regional: ${escapeHtml(mp.regional)}</p>
+      </div>
+      <div>
+        <strong style="font-size:12px;text-transform:uppercase;color:var(--text-muted);">Key Contacts</strong>
+        <ul style="font-size:13px;margin-top:4px;padding-left:16px;">${topContacts}</ul>
+      </div>
+    </div>
+  `;
+}
+const printCardBtn = document.getElementById('print-comm-card');
+if (printCardBtn) {
+  printCardBtn.addEventListener('click', () => {
+    renderCommCard();
+    window.print();
+  });
+}
+renderCommCard();
