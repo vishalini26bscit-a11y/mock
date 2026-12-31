@@ -1,6 +1,15 @@
 const STORAGE_KEYS = {
   entries: 'weatherlog_entries_v1',
-  checklist: 'weatherlog_checklist_v1'
+  checklist: 'weatherlog_checklist_v1',
+  profile: 'weatherlog_profile_v1'
+};
+
+const DEFAULT_PROFILE = {
+  location: 'Downtown District',
+  units: 'C',
+  householdSize: 2,
+  accessibility: 'none',
+  notifications: { emergency: true, warning: true, watch: true, advisory: false }
 };
 
 const DEFAULT_ENTRIES = [
@@ -73,7 +82,8 @@ const VIEW_META = {
   dashboard: { title: 'Dashboard', subtitle: 'Severe-weather overview & readiness status' },
   journal: { title: 'Alert Journal', subtitle: 'Chronological log of weather alerts and field notes' },
   preparedness: { title: 'Preparedness', subtitle: 'Interactive household safety checklist' },
-  'safety-plan': { title: 'Safety Plan', subtitle: 'Emergency contacts & quick-reference protocols' }
+  'safety-plan': { title: 'Safety Plan', subtitle: 'Emergency contacts & quick-reference protocols' },
+  profile: { title: 'Weather Profile', subtitle: 'Location, units, household & alert preferences' }
 };
 
 function loadState(key, fallback) {
@@ -91,6 +101,7 @@ function saveState(key, value) {
 
 let entries = loadState(STORAGE_KEYS.entries, DEFAULT_ENTRIES);
 let checklist = loadState(STORAGE_KEYS.checklist, DEFAULT_CHECKLIST);
+let profile = loadState(STORAGE_KEYS.profile, DEFAULT_PROFILE);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -286,11 +297,23 @@ function renderContacts() {
   `).join('');
 }
 
+function renderProfile() {
+  document.getElementById('prof-location').value = profile.location;
+  document.getElementById('prof-units').value = profile.units;
+  document.getElementById('prof-household').value = profile.householdSize;
+  document.getElementById('prof-accessibility').value = profile.accessibility;
+  document.getElementById('pref-emergency').checked = !!profile.notifications.emergency;
+  document.getElementById('pref-warning').checked = !!profile.notifications.warning;
+  document.getElementById('pref-watch').checked = !!profile.notifications.watch;
+  document.getElementById('pref-advisory').checked = !!profile.notifications.advisory;
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
   renderPreparedness();
   renderContacts();
+  renderProfile();
 }
 
 function openModal() {
@@ -386,6 +409,26 @@ document.body.addEventListener('click', (e) => {
     saveState(STORAGE_KEYS.entries, entries);
     renderAll();
   }
+});
+
+document.getElementById('profile-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  profile = {
+    location: document.getElementById('prof-location').value.trim(),
+    units: document.getElementById('prof-units').value,
+    householdSize: Number(document.getElementById('prof-household').value) || 1,
+    accessibility: document.getElementById('prof-accessibility').value,
+    notifications: {
+      emergency: document.getElementById('pref-emergency').checked,
+      warning: document.getElementById('pref-warning').checked,
+      watch: document.getElementById('pref-watch').checked,
+      advisory: document.getElementById('pref-advisory').checked
+    }
+  };
+  saveState(STORAGE_KEYS.profile, profile);
+  const badge = document.getElementById('profile-saved-badge');
+  badge.style.display = 'inline-block';
+  setTimeout(() => { badge.style.display = 'none'; }, 2500);
 });
 
 renderAll();
