@@ -22,3 +22,8 @@ Open `index.html` in any modern web browser. No build step required.
 - **Personal Emergency Action Planner**: Custom plans for thunderstorms, cyclones, floods, and heatwaves.
 - **Emergency Contact Vault & Printable Comm Card**: Organized contacts with print support.
 - **Family Safety Coordination & Meeting Point Planner**: Shared responsibilities and rally points.
+
+## Journaling & Recovery
+- **Incident Timeline & Voice-to-Journal**: Timestamped alerts with photo attachments and dictation.
+- **Before-and-After Weather Diary**: Side-by-side comparison of conditions.
+- **Evidence Locker, Damage Assistant & Recovery Journal**: Organized records and expense tracking.
