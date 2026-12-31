@@ -6,8 +6,15 @@ const STORAGE_KEYS = {
   layout: 'weatherlog_dashboard_layout_v1',
   vuln: 'weatherlog_vulnerability_v1',
   diary: 'weatherlog_diary_v1',
-  hazards: 'weatherlog_hazards_v1'
+  hazards: 'weatherlog_hazards_v1',
+  community: 'weatherlog_community_v1'
 };
+
+const DEFAULT_COMMUNITY = [
+  { id: 'cm-1', author: 'Aarav K.', area: 'Northside', text: 'Steady rainfall starting with brisk gusts around 30 mph. Street drains flowing well.', verified: true, time: '25 min ago' },
+  { id: 'cm-2', author: 'Priya S.', area: 'River Valley', text: 'Minor pooling near the underpass; traffic moving slowly in left lane.', verified: true, time: '1 hr ago' },
+  { id: 'cm-3', author: 'Dev M.', area: 'East Ridge', text: 'Brief power flicker lasting about 5 seconds near Elm Street.', verified: false, time: '10 min ago' }
+];
 
 const DEFAULT_HAZARDS = [
   { id: 'hz-1', type: 'flood', x: 28, y: 70, desc: 'Standing water covering right lane near River Valley bridge.' },
@@ -126,7 +133,8 @@ const VIEW_META = {
   calendar: { title: 'Risk Calendar', subtitle: 'Upcoming weather risks, prep tasks & seasonal safety dates' },
   translator: { title: 'Threat Translator', subtitle: 'Plain-language explanations & recommended safety actions' },
   explorer: { title: 'Pattern Explorer', subtitle: 'Interactive 7-day trends for temperature, rain, wind & pressure' },
-  mapper: { title: 'Impact Mapper', subtitle: 'Mark flooding, fallen trees, road damage & outages on the map' }
+  mapper: { title: 'Impact Mapper', subtitle: 'Mark flooding, fallen trees, road damage & outages on the map' },
+  community: { title: 'Community', subtitle: 'Moderated local weather observations & verified reports' }
 };
 
 const PATTERN_DATA = {
@@ -198,6 +206,7 @@ let dashboardLayout = loadState(STORAGE_KEYS.layout, DEFAULT_LAYOUT);
 let vulnItems = loadState(STORAGE_KEYS.vuln, VULN_QUESTIONS);
 let diaryData = loadState(STORAGE_KEYS.diary, DEFAULT_DIARY);
 let hazards = loadState(STORAGE_KEYS.hazards, DEFAULT_HAZARDS);
+let communityReports = loadState(STORAGE_KEYS.community, DEFAULT_COMMUNITY);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -592,6 +601,26 @@ function renderHazards() {
     : '<p class="empty-state">Click anywhere on the map to record a hazard.</p>';
 }
 
+function renderCommunity() {
+  const listEl = document.getElementById('community-list');
+  listEl.innerHTML = communityReports.length
+    ? communityReports.map((r) => `
+        <article class="entry-card ${r.verified ? 'advisory' : 'watch'}">
+          <div class="entry-top">
+            <span class="entry-title">${escapeHtml(r.author)} &middot; ${escapeHtml(r.area)}</span>
+            <span class="status-tag ${r.verified ? 'resolved' : ''}">${r.verified ? 'Verified' : 'Pending Review'}</span>
+          </div>
+          <p class="entry-notes">${escapeHtml(r.text)}</p>
+          <div class="entry-actions">
+            <span style="font-size:11px;color:var(--text-muted);margin-right:auto;">${escapeHtml(r.time)}</span>
+            ${r.verified ? '' : `<button class="mini-btn" data-verify-comm="${r.id}">Verify</button>`}
+            <button class="mini-btn danger" data-delete-comm="${r.id}">Remove</button>
+          </div>
+        </article>
+      `).join('')
+    : '<p class="empty-state">No community observations submitted yet.</p>';
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -604,6 +633,7 @@ function renderAll() {
   renderExplorer();
   renderDiary();
   renderHazards();
+  renderCommunity();
   applyDashboardLayout();
 }
 
@@ -737,10 +767,36 @@ document.getElementById('impact-map').addEventListener('click', (e) => {
 
 document.body.addEventListener('click', (e) => {
   const delHz = e.target.closest('[data-delete-hazard]');
-  if (delHz) {
-    hazards = hazards.filter((h) => h.id !== delHz.dataset.deleteHazard);
-    saveState(STORAGE_KEYS.hazards, hazards);
-    renderHazards();
+document.getElementById('community-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  communityReports.unshift({
+    id: `cm-${Date.now()}`,
+    author: document.getElementById('comm-author').value.trim(),
+    area: document.getElementById('comm-area').value.trim(),
+    text: document.getElementById('comm-obs').value.trim(),
+    verified: false,
+    time: 'Just now'
+  });
+  saveState(STORAGE_KEYS.community, communityReports);
+  e.target.reset();
+  renderCommunity();
+});
+
+document.body.addEventListener('click', (e) => {
+  const verifyBtn = e.target.closest('[data-verify-comm]');
+  if (verifyBtn) {
+    const r = communityReports.find((item) => item.id === verifyBtn.dataset.verifyComm);
+    if (r) {
+      r.verified = true;
+      saveState(STORAGE_KEYS.community, communityReports);
+      renderCommunity();
+    }
+  }
+  const delComm = e.target.closest('[data-delete-comm]');
+  if (delComm) {
+    communityReports = communityReports.filter((item) => item.id !== delComm.dataset.deleteComm);
+    saveState(STORAGE_KEYS.community, communityReports);
+    renderCommunity();
   }
 });
 
@@ -784,10 +840,36 @@ document.getElementById('impact-map').addEventListener('click', (e) => {
 
 document.body.addEventListener('click', (e) => {
   const delHz = e.target.closest('[data-delete-hazard]');
-  if (delHz) {
-    hazards = hazards.filter((h) => h.id !== delHz.dataset.deleteHazard);
-    saveState(STORAGE_KEYS.hazards, hazards);
-    renderHazards();
+document.getElementById('community-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  communityReports.unshift({
+    id: `cm-${Date.now()}`,
+    author: document.getElementById('comm-author').value.trim(),
+    area: document.getElementById('comm-area').value.trim(),
+    text: document.getElementById('comm-obs').value.trim(),
+    verified: false,
+    time: 'Just now'
+  });
+  saveState(STORAGE_KEYS.community, communityReports);
+  e.target.reset();
+  renderCommunity();
+});
+
+document.body.addEventListener('click', (e) => {
+  const verifyBtn = e.target.closest('[data-verify-comm]');
+  if (verifyBtn) {
+    const r = communityReports.find((item) => item.id === verifyBtn.dataset.verifyComm);
+    if (r) {
+      r.verified = true;
+      saveState(STORAGE_KEYS.community, communityReports);
+      renderCommunity();
+    }
+  }
+  const delComm = e.target.closest('[data-delete-comm]');
+  if (delComm) {
+    communityReports = communityReports.filter((item) => item.id !== delComm.dataset.deleteComm);
+    saveState(STORAGE_KEYS.community, communityReports);
+    renderCommunity();
   }
 });
 
@@ -901,10 +983,36 @@ document.getElementById('impact-map').addEventListener('click', (e) => {
 
 document.body.addEventListener('click', (e) => {
   const delHz = e.target.closest('[data-delete-hazard]');
-  if (delHz) {
-    hazards = hazards.filter((h) => h.id !== delHz.dataset.deleteHazard);
-    saveState(STORAGE_KEYS.hazards, hazards);
-    renderHazards();
+document.getElementById('community-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  communityReports.unshift({
+    id: `cm-${Date.now()}`,
+    author: document.getElementById('comm-author').value.trim(),
+    area: document.getElementById('comm-area').value.trim(),
+    text: document.getElementById('comm-obs').value.trim(),
+    verified: false,
+    time: 'Just now'
+  });
+  saveState(STORAGE_KEYS.community, communityReports);
+  e.target.reset();
+  renderCommunity();
+});
+
+document.body.addEventListener('click', (e) => {
+  const verifyBtn = e.target.closest('[data-verify-comm]');
+  if (verifyBtn) {
+    const r = communityReports.find((item) => item.id === verifyBtn.dataset.verifyComm);
+    if (r) {
+      r.verified = true;
+      saveState(STORAGE_KEYS.community, communityReports);
+      renderCommunity();
+    }
+  }
+  const delComm = e.target.closest('[data-delete-comm]');
+  if (delComm) {
+    communityReports = communityReports.filter((item) => item.id !== delComm.dataset.deleteComm);
+    saveState(STORAGE_KEYS.community, communityReports);
+    renderCommunity();
   }
 });
 
