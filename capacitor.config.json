@@ -1,0 +1,9 @@
+{
+  "appId": "com.weatherlog.app",
+  "appName": "WeatherLog",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}
