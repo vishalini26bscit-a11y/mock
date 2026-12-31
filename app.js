@@ -7,8 +7,15 @@ const STORAGE_KEYS = {
   vuln: 'weatherlog_vulnerability_v1',
   diary: 'weatherlog_diary_v1',
   hazards: 'weatherlog_hazards_v1',
-  community: 'weatherlog_community_v1'
+  community: 'weatherlog_community_v1',
+  locker: 'weatherlog_locker_v1'
 };
+
+const DEFAULT_LOCKER = [
+  { id: 'ev-1', title: 'Garage Driveway Flooding Photo', type: 'photo', date: '2026-12-30', notes: 'Standing water depth approx. 4 inches near storm drain.' },
+  { id: 'ev-2', title: 'Homeowner Policy PDF Reference', type: 'document', date: '2026-12-15', notes: 'Stored in waterproof emergency pouch & cloud drive.' },
+  { id: 'ev-3', title: 'December Wind Event Log', type: 'record', date: '2026-12-28', notes: 'Summary of gusts, power flicker times, and inspection check.' }
+];
 
 const DEFAULT_COMMUNITY = [
   { id: 'cm-1', author: 'Aarav K.', area: 'Northside', text: 'Steady rainfall starting with brisk gusts around 30 mph. Street drains flowing well.', verified: true, time: '25 min ago' },
@@ -134,7 +141,8 @@ const VIEW_META = {
   translator: { title: 'Threat Translator', subtitle: 'Plain-language explanations & recommended safety actions' },
   explorer: { title: 'Pattern Explorer', subtitle: 'Interactive 7-day trends for temperature, rain, wind & pressure' },
   mapper: { title: 'Impact Mapper', subtitle: 'Mark flooding, fallen trees, road damage & outages on the map' },
-  community: { title: 'Community', subtitle: 'Moderated local weather observations & verified reports' }
+  community: { title: 'Community', subtitle: 'Moderated local weather observations & verified reports' },
+  locker: { title: 'Evidence Locker', subtitle: 'Organize photos, videos, documents & incident records' }
 };
 
 const PATTERN_DATA = {
@@ -207,6 +215,7 @@ let vulnItems = loadState(STORAGE_KEYS.vuln, VULN_QUESTIONS);
 let diaryData = loadState(STORAGE_KEYS.diary, DEFAULT_DIARY);
 let hazards = loadState(STORAGE_KEYS.hazards, DEFAULT_HAZARDS);
 let communityReports = loadState(STORAGE_KEYS.community, DEFAULT_COMMUNITY);
+let lockerItems = loadState(STORAGE_KEYS.locker, DEFAULT_LOCKER);
 
 function formatTime(iso) {
   const d = new Date(iso);
@@ -621,6 +630,36 @@ function renderCommunity() {
     : '<p class="empty-state">No community observations submitted yet.</p>';
 }
 
+function renderLocker() {
+  const filter = document.getElementById('locker-filter').value;
+  const listEl = document.getElementById('locker-list');
+  const typeMeta = {
+    photo: { label: 'Photograph', cls: 'advisory' },
+    video: { label: 'Video', cls: 'warning' },
+    document: { label: 'Document', cls: 'watch' },
+    record: { label: 'Incident Record', cls: 'emergency' }
+  };
+  const items = lockerItems.filter((i) => filter === 'all' || i.type === filter);
+  listEl.innerHTML = items.length
+    ? items.map((i) => {
+        const m = typeMeta[i.type] || typeMeta.record;
+        return `
+          <article class="entry-card ${m.cls}">
+            <div class="entry-top">
+              <span class="entry-title">${escapeHtml(i.title)}</span>
+              <span class="sev-badge ${m.cls}">${m.label}</span>
+            </div>
+            <div class="entry-meta"><span>${escapeHtml(i.date)}</span></div>
+            ${i.notes ? `<p class="entry-notes">${escapeHtml(i.notes)}</p>` : ''}
+            <div class="entry-actions">
+              <button class="mini-btn danger" data-delete-ev="${i.id}">Remove</button>
+            </div>
+          </article>
+        `;
+      }).join('')
+    : '<p class="empty-state">No evidence records in this category.</p>';
+}
+
 function renderAll() {
   renderDashboard();
   renderJournal();
@@ -634,6 +673,7 @@ function renderAll() {
   renderDiary();
   renderHazards();
   renderCommunity();
+  renderLocker();
   applyDashboardLayout();
 }
 
@@ -695,7 +735,32 @@ document.getElementById('entry-form').addEventListener('submit', (e) => {
     entries.unshift(newEntry);
     saveState(STORAGE_KEYS.entries, entries);
     closeModal();
-    renderAll();
+    document.getElementById('locker-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  lockerItems.unshift({
+    id: `ev-${Date.now()}`,
+    title: document.getElementById('ev-title').value.trim(),
+    type: document.getElementById('ev-type').value,
+    date: document.getElementById('ev-date').value,
+    notes: document.getElementById('ev-notes').value.trim()
+  });
+  saveState(STORAGE_KEYS.locker, lockerItems);
+  e.target.reset();
+  renderLocker();
+});
+
+document.getElementById('locker-filter').addEventListener('change', renderLocker);
+
+document.body.addEventListener('click', (e) => {
+  const delEv = e.target.closest('[data-delete-ev]');
+  if (delEv) {
+    lockerItems = lockerItems.filter((i) => i.id !== delEv.dataset.deleteEv);
+    saveState(STORAGE_KEYS.locker, lockerItems);
+    renderLocker();
+  }
+});
+
+renderAll();
     switchView('journal');
   };
 
@@ -841,6 +906,31 @@ if (voiceBtn) {
   });
 }
 
+document.getElementById('locker-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  lockerItems.unshift({
+    id: `ev-${Date.now()}`,
+    title: document.getElementById('ev-title').value.trim(),
+    type: document.getElementById('ev-type').value,
+    date: document.getElementById('ev-date').value,
+    notes: document.getElementById('ev-notes').value.trim()
+  });
+  saveState(STORAGE_KEYS.locker, lockerItems);
+  e.target.reset();
+  renderLocker();
+});
+
+document.getElementById('locker-filter').addEventListener('change', renderLocker);
+
+document.body.addEventListener('click', (e) => {
+  const delEv = e.target.closest('[data-delete-ev]');
+  if (delEv) {
+    lockerItems = lockerItems.filter((i) => i.id !== delEv.dataset.deleteEv);
+    saveState(STORAGE_KEYS.locker, lockerItems);
+    renderLocker();
+  }
+});
+
 renderAll();
     }
   }
@@ -954,6 +1044,31 @@ if (voiceBtn) {
     }
   });
 }
+
+document.getElementById('locker-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  lockerItems.unshift({
+    id: `ev-${Date.now()}`,
+    title: document.getElementById('ev-title').value.trim(),
+    type: document.getElementById('ev-type').value,
+    date: document.getElementById('ev-date').value,
+    notes: document.getElementById('ev-notes').value.trim()
+  });
+  saveState(STORAGE_KEYS.locker, lockerItems);
+  e.target.reset();
+  renderLocker();
+});
+
+document.getElementById('locker-filter').addEventListener('change', renderLocker);
+
+document.body.addEventListener('click', (e) => {
+  const delEv = e.target.closest('[data-delete-ev]');
+  if (delEv) {
+    lockerItems = lockerItems.filter((i) => i.id !== delEv.dataset.deleteEv);
+    saveState(STORAGE_KEYS.locker, lockerItems);
+    renderLocker();
+  }
+});
 
 renderAll();
   }
@@ -1138,5 +1253,30 @@ if (voiceBtn) {
     }
   });
 }
+
+document.getElementById('locker-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  lockerItems.unshift({
+    id: `ev-${Date.now()}`,
+    title: document.getElementById('ev-title').value.trim(),
+    type: document.getElementById('ev-type').value,
+    date: document.getElementById('ev-date').value,
+    notes: document.getElementById('ev-notes').value.trim()
+  });
+  saveState(STORAGE_KEYS.locker, lockerItems);
+  e.target.reset();
+  renderLocker();
+});
+
+document.getElementById('locker-filter').addEventListener('change', renderLocker);
+
+document.body.addEventListener('click', (e) => {
+  const delEv = e.target.closest('[data-delete-ev]');
+  if (delEv) {
+    lockerItems = lockerItems.filter((i) => i.id !== delEv.dataset.deleteEv);
+    saveState(STORAGE_KEYS.locker, lockerItems);
+    renderLocker();
+  }
+});
 
 renderAll();
